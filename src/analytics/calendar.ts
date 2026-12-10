@@ -51,9 +51,17 @@ export const CUTI_BERSAMA_2023: Record<string, string> = {
 
 export const WINDOWS = {
   lebaran: [[Y + '04-19', Y + '04-25']],
-  nataru: [[Y + '01-01', Y + '01-01'], [Y + '12-22', Y + '12-31']],
+  nataru: [
+    [Y + '01-01', Y + '01-01'],
+    [Y + '12-22', Y + '12-31'],
+  ],
   /** S11; 17–29 Apr berstatus perkiraan. */
-  sekolah: [[Y + '01-01', Y + '01-01'], [Y + '04-17', Y + '04-29'], [Y + '06-26', Y + '07-15'], [Y + '12-22', Y + '12-30']],
+  sekolah: [
+    [Y + '01-01', Y + '01-01'],
+    [Y + '04-17', Y + '04-29'],
+    [Y + '06-26', Y + '07-15'],
+    [Y + '12-22', Y + '12-30'],
+  ],
   ramadan: [[Y + '03-23', Y + '04-20']],
 } as const;
 
@@ -71,13 +79,19 @@ export function isWeekend(iso: string): boolean {
 
 /** Exactly one category per day, by priority (spec 4.1.2). */
 export function categoryOf(iso: string): Category {
-  if (inWindows(iso, WINDOWS.lebaran)) return 'lebaran';
-  if (inWindows(iso, WINDOWS.nataru)) return 'nataru';
-  if (iso in NATIONAL_HOLIDAYS_2023) return 'nasional';
-  if (iso in CUTI_BERSAMA_2023) return 'cuti';
-  if (inWindows(iso, WINDOWS.sekolah)) return 'sekolah';
-  if (inWindows(iso, WINDOWS.ramadan)) return 'ramadan';
-  return 'biasa';
+  return calendarCategories(iso)[0];
+}
+
+/** Every original calendar category of a day, in priority order ("kategori kalender asli"). */
+export function calendarCategories(iso: string): Category[] {
+  const c: Category[] = [];
+  if (inWindows(iso, WINDOWS.lebaran)) c.push('lebaran');
+  if (inWindows(iso, WINDOWS.nataru)) c.push('nataru');
+  if (iso in NATIONAL_HOLIDAYS_2023) c.push('nasional');
+  if (iso in CUTI_BERSAMA_2023) c.push('cuti');
+  if (inWindows(iso, WINDOWS.sekolah)) c.push('sekolah');
+  if (inWindows(iso, WINDOWS.ramadan)) c.push('ramadan');
+  return c.length ? c : ['biasa'];
 }
 
 /** Every calendar tag a day carries before the priority rule picks one. */

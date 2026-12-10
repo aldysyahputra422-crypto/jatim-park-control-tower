@@ -1,5 +1,5 @@
 import rainJson from './data/rain-2023.json';
-import { categoryOf, dayOfWeek, daysOf2023, type Category } from './calendar';
+import { calendarCategories, dayOfWeek, daysOf2023, type Category } from './calendar';
 import { VISITORS_2023 } from './observed';
 import type { AnalyticsParams } from './params';
 
@@ -10,7 +10,10 @@ export interface SimDay {
   month: number;
   dow: number;
   weekend: boolean;
+  /** Category used by the model: exactly one per day, by priority. */
   category: Category;
+  /** Every original calendar category of the day. */
+  calendar: Category[];
   rainMm: number;
   rainy: boolean;
   /** B(d) · E(d) · R(d) */
@@ -60,16 +63,35 @@ export function simulateYear(p: AnalyticsParams, total = VISITORS_2023): SimDay[
   const rows = DAYS.map((date) => {
     const dow = dayOfWeek(date);
     const weekend = dow === 0 || dow === 6;
-    const category = categoryOf(date);
+    const calendar = calendarCategories(date);
+    const category = calendar[0];
     const rainMm = RAIN[date] ?? 0;
     const rainy = rainMm >= p.rainThresholdMm;
     const b = weekend ? p.weekend : 1;
     const e = eventFactor(category, weekend, p);
     const r = rainy ? p.rain : 1;
     const priceType: PriceType = weekend || (category !== 'biasa' && category !== 'ramadan') ? 'weekend' : 'weekday';
-    return { date, month: Number(date.slice(5, 7)), dow, weekend, category, rainMm, rainy, b, e, r, weight: b * e * r, visitors: 0, priceType };
+    return {
+      date,
+      month: Number(date.slice(5, 7)),
+      dow,
+      weekend,
+      category,
+      calendar,
+      rainMm,
+      rainy,
+      b,
+      e,
+      r,
+      weight: b * e * r,
+      visitors: 0,
+      priceType,
+    };
   });
-  const v = largestRemainder(rows.map((x) => x.weight), total);
+  const v = largestRemainder(
+    rows.map((x) => x.weight),
+    total,
+  );
   rows.forEach((x, i) => (x.visitors = v[i]));
   return rows;
 }

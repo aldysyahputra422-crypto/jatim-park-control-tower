@@ -42,14 +42,22 @@ export const HOURS = Array.from({ length: SLOTS / 4 }, (_, h) => `${String(8 + h
 export function heatmap(queueScale: number, rides: Ride[] = RIDES) {
   return rides.map((r) => {
     const p50 = PROFILES[r.proxy].p50;
-    return { ride: r, cells: HOURS.map((_, h) => (p50.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0) / 4) * queueScale) };
+    return {
+      ride: r,
+      cells: HOURS.map((_, h) => (p50.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0) / 4) * queueScale),
+    };
   });
 }
 
 /** Intraday occupancy curve (proxy), normalised to share of peak. */
 export const OCCUPANCY_CURVE = demandJson.occupancyCurve as number[];
 
-export const RAIN_BINS = proxyJson.rainBins as { facility: string; bin: string; days: number; index: number | null }[];
+export const RAIN_BINS = proxyJson.rainBins as {
+  facility: string;
+  bin: string;
+  days: number;
+  index: number | null;
+}[];
 export const RAIN_BINS_NOTE = proxyJson.rainBinsNote as string;
 export const WEEKEND_INDEX_PROXY = demandJson.weekendIndex;
 export const RAIN_EFFECT_PROXY = demandJson.rainDayEffect;

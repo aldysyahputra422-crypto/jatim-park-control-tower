@@ -4,22 +4,38 @@ import { simulate } from '../engine/sim';
 import { emptyScenario, toScenario, type ParkEvent } from '../engine/events';
 import { categoryOf, daysOf2023, type Category } from './calendar';
 import { simulateYear, largestRemainder } from './distribution';
-import { DEFAULT_FILTERS, dailyAvailable, filterDays, plausibility } from './filters';
+import { DEFAULT_FILTERS, calendarCounts, dailyAvailable, filterDays, plausibility } from './filters';
 import { INDICATORS } from './indicators';
 import { CALENDAR_PRESETS, DEFAULT_PARAMS, PARAM_META, type AnalyticsParams, type PresetId } from './params';
 import { projection } from './projection';
 import { rideStats } from './proxy';
-import { dayRevenue, dynamicPricing, summarize } from './revenue';
-import { SOURCE_BY_ID } from './sources';
+import { REVENUE_DISCLAIMER, REVENUE_LABEL, dayRevenue, dynamicPricing, summarize } from './revenue';
+import { ESRI_ATTRIBUTION, SOURCE_BY_ID } from './sources';
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const presets = Object.keys(CALENDAR_PRESETS) as PresetId[];
 
 describe('calendar 2023', () => {
   it('assigns exactly one category per day with the documented counts', () => {
-    const counts: Record<Category, number> = { lebaran: 0, nataru: 0, nasional: 0, cuti: 0, sekolah: 0, ramadan: 0, biasa: 0 };
+    const counts: Record<Category, number> = {
+      lebaran: 0,
+      nataru: 0,
+      nasional: 0,
+      cuti: 0,
+      sekolah: 0,
+      ramadan: 0,
+      biasa: 0,
+    };
     for (const d of daysOf2023()) counts[categoryOf(d)]++;
-    expect(counts).toEqual({ lebaran: 7, nataru: 11, nasional: 12, cuti: 5, sekolah: 23, ramadan: 23, biasa: 284 });
+    expect(counts).toEqual({
+      lebaran: 7,
+      nataru: 11,
+      nasional: 12,
+      cuti: 5,
+      sekolah: 23,
+      ramadan: 23,
+      biasa: 284,
+    });
   });
 
   it('applies the overlap priority', () => {
@@ -43,7 +59,7 @@ describe('daily distribution (spec 4.1)', () => {
 
   it('keeps the total for random parameters inside their ranges', () => {
     let seed = 7;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let n = 0; n < 50; n++) {
       const p = { ...DEFAULT_PARAMS } as AnalyticsParams;
       for (const m of PARAM_META) p[m.key] = m.min + (m.max - m.min) * rand();
@@ -92,7 +108,10 @@ describe('every parameter changes something', () => {
   it('price index scales simulated ticket revenue', () => {
     const d = base[0];
     const a = dayRevenue(d, DEFAULT_ASSUMPTIONS, DEFAULT_PARAMS).ticketTotal;
-    const b = dayRevenue(d, DEFAULT_ASSUMPTIONS, { ...DEFAULT_PARAMS, priceIndex: 0.8 }).ticketTotal;
+    const b = dayRevenue(d, DEFAULT_ASSUMPTIONS, {
+      ...DEFAULT_PARAMS,
+      priceIndex: 0.8,
+    }).ticketTotal;
     expect(b).toBeCloseTo(a * 0.8, 6);
   });
 
@@ -130,7 +149,13 @@ describe('filters and granularity (spec 6)', () => {
   });
 
   it('filters by date range, month and day tags', () => {
-    expect(filterDays(days, { ...DEFAULT_FILTERS, dateFrom: '2023-07-01', dateTo: '2023-07-31' })).toHaveLength(31);
+    expect(
+      filterDays(days, {
+        ...DEFAULT_FILTERS,
+        dateFrom: '2023-07-01',
+        dateTo: '2023-07-31',
+      }),
+    ).toHaveLength(31);
     expect(filterDays(days, { ...DEFAULT_FILTERS, month: 2 })).toHaveLength(28);
     expect(filterDays(days, { ...DEFAULT_FILTERS, tags: ['lebaran'] })).toHaveLength(7);
     expect(filterDays(days, { ...DEFAULT_FILTERS, tags: ['weekend'] })).toHaveLength(105);
@@ -168,7 +193,12 @@ describe('simulator linkage and parameter history', () => {
       ev({ type: 'param_reset' }, 4),
     ]);
     expect(sc.params).toEqual(DEFAULT_PARAMS);
-    expect(sc.paramLog[0]).toMatchObject({ key: 'weekend', from: 1.6, to: 1.9, via: 'manual' });
+    expect(sc.paramLog[0]).toMatchObject({
+      key: 'weekend',
+      from: 1.6,
+      to: 1.9,
+      via: 'manual',
+    });
     expect(sc.paramLog.some((c) => c.via === 'preset' && c.key === 'lebaran' && c.to === 1.9)).toBe(true);
     expect(sc.paramLog.some((c) => c.via === 'reset' && c.key === 'ramadan' && c.to === 0.75)).toBe(true);
     expect(sc.paramLog.at(-1)!.via).toBe('reset');
@@ -181,5 +211,65 @@ describe('simulator linkage and parameter history', () => {
 
   it('default simulator day is a school-holiday Saturday', () => {
     expect(emptyScenario().day).toBe('weekend');
+  });
+});
+
+describe('six pre-implementation checks', () => {
+  it('reports ordinary weekday/weekend averages, min and max per preset (check 1)', () => {
+    const rows = presets.map((id) => {
+      const days = simulateYear({ ...DEFAULT_PARAMS, ...CALENDAR_PRESETS[id] });
+      const avg = (xs: number[]) => sum(xs) / xs.length;
+      const ord = days.filter((d) => d.category === 'biasa');
+      const wd = ord.filter((d) => !d.weekend).map((d) => d.visitors);
+      const we = ord.filter((d) => d.weekend).map((d) => d.visitors);
+      const lo = days.reduce((a, b) => (b.visitors < a.visitors ? b : a));
+      const hi = days.reduce((a, b) => (b.visitors > a.visitors ? b : a));
+      expect(sum(days.map((d) => d.visitors))).toBe(737_650);
+      expect(wd.length + we.length).toBe(284);
+      return { id, weekday: Math.round(avg(wd)), weekend: Math.round(avg(we)), min: `${lo.visitors} (${lo.date})`, max: `${hi.visitors} (${hi.date})` };
+    });
+    console.table(rows);
+    expect(rows[0].weekend / rows[0].weekday).toBeLessThan(rows[2].weekend / rows[2].weekday);
+  });
+
+  it('keeps every original calendar category beside the model category (check 2)', () => {
+    const days = simulateYear(DEFAULT_PARAMS);
+    const idulFitri = days.find((d) => d.date === '2023-04-22')!;
+    expect(idulFitri.category).toBe('lebaran');
+    expect(idulFitri.calendar).toEqual(['lebaran', 'nasional', 'sekolah']);
+    const counts = calendarCounts(days);
+    expect(sum(counts.map((c) => c.model))).toBe(365);
+    expect(counts.find((c) => c.category === 'sekolah')!.calendar).toBeGreaterThan(counts.find((c) => c.category === 'sekolah')!.model);
+    const sekolahModel = filterDays(days, { ...DEFAULT_FILTERS, tags: ['sekolah'], tagBasis: 'model' }).length;
+    const sekolahCal = filterDays(days, { ...DEFAULT_FILTERS, tags: ['sekolah'] }).length;
+    expect(sekolahModel).toBe(23);
+    expect(sekolahCal).toBeGreaterThan(sekolahModel);
+  });
+
+  it('documents Nataru factors as JTP Group scenario assumptions (check 3)', () => {
+    for (const k of ['nataruWeekday', 'nataruWeekend'] as const) {
+      const m = PARAM_META.find((x) => x.key === k)!;
+      expect(m.cls).toBe('Asumsi');
+      expect(m.basis).toMatch(/JTP Group.*bukan pengukuran langsung JTP1/);
+    }
+  });
+
+  it('labels revenue on the 2026 price basis with index 1.00 (check 4)', () => {
+    expect(DEFAULT_PARAMS.priceIndex).toBe(1);
+    expect(REVENUE_LABEL).toBe('Revenue tersimulasi · basis harga 2026');
+    expect(REVENUE_DISCLAIMER).toMatch(/Bukan laporan revenue historis 2023/);
+  });
+
+  it('classifies BMKG as forecast and Open-Meteo as modelled context (check 5)', () => {
+    expect(SOURCE_BY_ID.S13.cls).toBe('Prakiraan');
+    expect(SOURCE_BY_ID.S12.cls).toBe('Konteks termodelkan');
+    expect(INDICATORS.find((i) => i.id === 'O5')!.cls).toBe('F·S');
+    expect(INDICATORS.find((i) => i.id === 'T5')!.cls).toMatch(/^K/);
+  });
+
+  it('records access status for every source and the Esri attribution (check 6)', () => {
+    for (const s of Object.values(SOURCE_BY_ID)) expect(s.accessNote.length).toBeGreaterThan(10);
+    expect(SOURCE_BY_ID.S02.access).toBe('Belum terverifikasi');
+    expect(SOURCE_BY_ID.S16.note).toContain(ESRI_ATTRIBUTION);
   });
 });

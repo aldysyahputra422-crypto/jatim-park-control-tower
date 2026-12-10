@@ -3,6 +3,9 @@ import { TICKETS, type TicketId } from '../data/park';
 import type { SimDay } from './distribution';
 import type { AnalyticsParams } from './params';
 
+export const REVENUE_LABEL = 'Revenue tersimulasi · basis harga 2026';
+export const REVENUE_DISCLAIMER = 'Pengunjung tersimulasi 2023 × harga tiket 2026 × indeks harga. Bukan laporan revenue historis 2023.';
+
 export interface DayRevenue {
   date: string;
   visitors: number;
@@ -15,7 +18,11 @@ export interface DayRevenue {
 }
 
 export function ticketMix(a: Assumptions): Record<TicketId, number> {
-  return { jp1mt: Math.max(0, 1 - a.mixJp1ma - a.mixTerusan3), jp1ma: a.mixJp1ma, terusan3: a.mixTerusan3 };
+  return {
+    jp1mt: Math.max(0, 1 - a.mixJp1ma - a.mixTerusan3),
+    jp1ma: a.mixJp1ma,
+    terusan3: a.mixTerusan3,
+  };
 }
 
 /** Spec 4.4: simulated revenue on a 2026 price basis; not a historical 2023 revenue report. */
@@ -34,7 +41,16 @@ export function dayRevenue(d: SimDay, a: Assumptions, p: AnalyticsParams, only?:
   }
   const fnb = visitors * a.fnbPerCapita;
   const merch = visitors * a.merchPerCapita;
-  return { date: d.date, visitors, counts, tickets, ticketTotal, fnb, merch, total: ticketTotal + fnb + merch };
+  return {
+    date: d.date,
+    visitors,
+    counts,
+    tickets,
+    ticketTotal,
+    fnb,
+    merch,
+    total: ticketTotal + fnb + merch,
+  };
 }
 
 export interface RevenueSummary {
@@ -90,8 +106,20 @@ export function dynamicPricing(ticketBase: number, p: AnalyticsParams) {
 export function participation(visitors: number, p: AnalyticsParams) {
   return [
     { stage: 'Masuk gerbang', people: visitors, share: 1 },
-    { stage: 'Naik ≥1 wahana', people: visitors * p.rideParticipation, share: p.rideParticipation },
-    { stage: 'Belanja F&B', people: visitors * p.fnbParticipation, share: p.fnbParticipation },
-    { stage: 'Belanja merch', people: visitors * p.merchParticipation, share: p.merchParticipation },
+    {
+      stage: 'Naik ≥1 wahana',
+      people: visitors * p.rideParticipation,
+      share: p.rideParticipation,
+    },
+    {
+      stage: 'Belanja F&B',
+      people: visitors * p.fnbParticipation,
+      share: p.fnbParticipation,
+    },
+    {
+      stage: 'Belanja merch',
+      people: visitors * p.merchParticipation,
+      share: p.merchParticipation,
+    },
   ];
 }

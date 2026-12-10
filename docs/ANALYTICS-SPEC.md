@@ -72,6 +72,18 @@ Tanggal akses semua sumber: 2026-12-10.
 | J7 | Ashidqy, skripsi UIN Malang | 2026 | Referensi metode | Kerangka 3A | http://etheses.uin-malang.ac.id/88263/ |
 | J8 | Maulidah & Bachtiar, JTIIK (JTP3) | 2021-10-21 | Referensi metode | 8 aspek ulasan | https://jtiik.ub.ac.id/index.php/jtiik/en/article/view/4417 |
 
+### 2.3.1 Status akses sumber
+
+Tiap sumber di registri aplikasi (`src/analytics/sources.ts`) membawa `access` dan `accessNote`, hasil pemeriksaan 2026-12-10:
+
+| Status | Arti | Sumber |
+|---|---|---|
+| Terverifikasi | Isi yang menjadi dasar angka dibaca langsung; kutipan dicatat | S04, S05, S06, S07, S12, S13, S14, S15, J1, J4, J6, J7 |
+| Sebagian | Isi dibaca saat audit atau dari cuplikan/abstrak, tetapi halaman terhalang (Cloudflare/proteksi bot/403) saat dicek ulang | S01, S03, S08, S09, S10, S11, J2, J3, J8, S16 |
+| Belum terverifikasi | Isi belum pernah terbaca | S02 (tabel BPS) |
+
+**S16 Esri World Imagery** (latar peta Simulator Operasional, bukan data analitik). Atribusi resmi dari metadata layanan: "Esri, Vantor, Earthstar Geographics, and the GIS User Community", ditampilkan di peta. Lisensi: Esri Master License Agreement. Layer tidak boleh diekspor untuk offline. Kesesuaian pemakaian di luar aplikasi ArcGIS untuk publikasi publik belum dikonfirmasi ke Esri, sehingga statusnya "Sebagian" dan tercatat sebagai batasan.
+
 ### 2.4 Klasifikasi per kelompok data
 
 | Data | Kelas | Grade | Catatan |
@@ -219,13 +231,21 @@ Pemeriksaan otomatis (unit test):
 - Setiap hari tepat satu kategori; hitungan kategori sama dengan tabel di atas.
 - Rata-rata weekday dan weekend biasa dilaporkan dan dibandingkan dengan klaim S03 hanya sebagai uji kewajaran, bukan kalibrasi.
 
-Hasil uji kewajaran (perhitungan awal, akan diulang oleh unit test):
+Hasil uji kewajaran dari engine TypeScript (unit test `check 1`; hari biasa = kategori model "biasa", 284 hari):
 
-| Preset | Rata-rata weekday biasa | Rata-rata weekend biasa | Hari terendah | Hari tertinggi |
-|---|---|---|---|---|
-| Datar | 1.854 | 2.320 | 1.596 | 2.916 |
-| Moderat | 1.667 | 2.675 | 1.133 | 4.061 |
-| Tajam | 1.485 | 2.982 | 773 | 5.761 |
+| Preset | Rata-rata weekday biasa | Rata-rata weekend biasa | Hari terendah | Hari tertinggi | Total |
+|---|---|---|---|---|---|
+| Datar | 1.853 | 2.320 | 1.596 (24 Mar, Ramadan, hujan) | 2.916 (1 Jan, Nataru weekend) | 737.650 |
+| Moderat | 1.667 | 2.676 | 1.133 (3 Apr, Ramadan, hujan) | 4.061 (1 Jan, Nataru weekend) | 737.650 |
+| Tajam | 1.485 | 2.982 | 773 (24 Mar, Ramadan, hujan) | 5.762 (23 Apr, Lebaran weekend) | 737.650 |
+
+#### 4.1.3 Kategori kalender asli vs kategori model
+
+Setiap hari menyimpan dua hal:
+- `calendar`: semua kategori kalender asli yang berlaku (misalnya 22 Apr = Lebaran, libur nasional, libur sekolah).
+- `category`: satu kategori yang dipakai model, hasil aturan prioritas di atas.
+
+Filter kategori hari secara default memakai kategori kalender asli, sehingga tidak ada informasi yang hilang; pengguna bisa beralih ke kategori model. Kalender (T3) dan tabel harian menampilkan keduanya di kolom terpisah. Methodology Center menampilkan jumlah hari per kategori untuk kedua bacaan; hanya kategori model yang dijumlahkan menjadi 365.
 
 Ketegangan data yang terlihat: total 2023 (rata-rata ±2.021/hari) lebih tinggi daripada klaim S03 untuk 2024 (weekday 1.000–1.200, weekend ±2×, setara ±1.300/hari). Penjelasan yang mungkin, tanpa bisa dipastikan: kunjungan 2024 memang turun (S06 menyebut −30% untuk Group), klaim pers adalah angka kasar, atau definisi "pengunjung" berbeda. Dashboard menampilkan ketegangan ini di Methodology Center dan tidak memaksa simulasi 2023 mengikuti angka 2024.
 
@@ -370,10 +390,11 @@ Tetap seperti v1 dengan dua perubahan: border kiri berwarna per kartu dihapus (d
 18. Feedback portal pengunjung adalah simulasi dan tidak mewakili opini nyata.
 19. Tidak ada forecast statistik; proyeksi adalah skenario.
 20. Pembagian zona dan posisi wahana di peta bersifat ilustratif.
-21. Citra satelit Esri dipakai dengan atribusi untuk portofolio non-komersial; ketentuan lisensi untuk penggunaan lain belum diperiksa.
+21. Citra satelit Esri dipakai dengan atribusi resmi untuk portofolio non-komersial, di bawah Esri Master License Agreement; kesesuaian pemakaian di luar aplikasi ArcGIS untuk publikasi publik belum dikonfirmasi ke Esri.
 22. Data 2020–2021 terdampak penutupan COVID; tidak dipakai untuk distribusi harian.
 23. Simulasi harian hanya untuk 2023, karena hanya kalender 2023 yang sudah diverifikasi.
 24. Total 2023 (±2.021/hari) tidak cocok dengan klaim pers 2024 (±1.300/hari); penyebabnya belum bisa dipastikan.
+25. Satu sumber belum terverifikasi (S02) dan sembilan sumber hanya terverifikasi sebagian karena halaman terhalang saat dicek ulang (bagian 2.3.1).
 
 ## 10. Keputusan metodologis (final)
 
