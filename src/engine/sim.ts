@@ -82,7 +82,11 @@ const REF = baseArrivals(DEFAULT_ASSUMPTIONS.visitorsWeekday, dwellSlots(DEFAULT
 
 function busArrivalsAt(sc: Scenario, slot: number, size: number) {
   let n = 0;
-  for (const b of visibleAt(sc.buses, sc.slot)) if (slot === b.at || slot === b.at + 1) n += (b.count * size) / 2;
+  for (const b of visibleAt(sc.buses, sc.slot)) {
+    const lastSlot = b.at >= SLOTS - 1;
+    if (slot === b.at) n += lastSlot ? b.count * size : (b.count * size) / 2;
+    else if (slot === b.at + 1) n += (b.count * size) / 2;
+  }
   return Math.max(0, n);
 }
 

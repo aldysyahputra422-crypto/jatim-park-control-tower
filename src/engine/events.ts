@@ -77,7 +77,13 @@ export function toScenario(events: readonly ParkEvent[]): Scenario {
         sc.weather.push({ at: e.at, weather: e.weather });
         break;
       case 'bus_added':
-        sc.buses.push({ at: e.at, count: e.count });
+        if (e.count > 0) {
+          sc.buses.push({ at: e.at, count: e.count });
+        } else {
+          // "−" undoes the latest bus that has already been added by this slot.
+          const i = sc.buses.findLastIndex((b) => b.at <= e.at);
+          if (i >= 0) sc.buses.splice(i, 1);
+        }
         break;
       case 'action_executed':
         sc.actions.push({ id: e.id, at: e.at, action: e.action, target: e.target });
