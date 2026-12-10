@@ -81,8 +81,12 @@ export function toScenario(events: readonly ParkEvent[]): Scenario {
           sc.buses.push({ at: e.at, count: e.count });
         } else {
           // "−" undoes the latest bus that has already been added by this slot.
-          const i = sc.buses.findLastIndex((b) => b.at <= e.at);
-          if (i >= 0) sc.buses.splice(i, 1);
+          for (let i = sc.buses.length - 1; i >= 0; i--) {
+            if (sc.buses[i].at <= e.at) {
+              sc.buses.splice(i, 1);
+              break;
+            }
+          }
         }
         break;
       case 'action_executed':
@@ -123,6 +127,16 @@ export function busesToday(sc: Scenario): number {
   return Math.max(0, visibleAt(sc.buses, sc.slot).reduce((n, b) => n + b.count, 0));
 }
 
+/** A Flash Voucher promo lasts 30 minutes; other actions stay on for the rest of the day. */
+export const FLASH_VOUCHER_SLOTS = 2;
+
 export function isActive(sc: Scenario, action: ActionKind, target: string, slot: number): boolean {
-  return sc.actions.some((a) => a.action === action && a.target === target && a.at <= slot && a.at <= sc.slot);
+  return sc.actions.some(
+    (a) =>
+      a.action === action &&
+      a.target === target &&
+      a.at <= slot &&
+      a.at <= sc.slot &&
+      (action !== 'flash_voucher' || slot < a.at + FLASH_VOUCHER_SLOTS),
+  );
 }
