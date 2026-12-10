@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { RIDES, ZONES, type ZoneId } from '../../data/park';
 import { slotLabel } from '../../engine/clock';
 import { hashString, shortCode } from '../../engine/rng';
-import { isActive } from '../../engine/events';
+import { FLASH_VOUCHER_SLOTS, isActive, visibleAt } from '../../engine/events';
 import { rp } from '../../lib/format';
 import { useStore } from '../../state/store';
 import { StatusPill } from '../kit/kit';
@@ -29,8 +29,9 @@ export function VisitorPage({ ticket }: { ticket: string }) {
   const closed = day.current.rides.filter((r) => r.status === 'black').length;
 
   const flashZone = (['A', 'B', 'C', 'D'] as ZoneId[]).find((z) => isActive(scenario, 'flash_voucher', z, scenario.slot));
-  const myVoucher = scenario.vouchers.find((v) => v.ticket === ticket);
-  const myFeedback = scenario.feedback.find((f) => f.ticket === ticket);
+  const myVoucher = visibleAt(scenario.vouchers, scenario.slot).find((v) => v.ticket === ticket);
+  const myFeedback = visibleAt(scenario.feedback, scenario.slot).find((f) => f.ticket === ticket);
+  const voucherExpired = myVoucher !== undefined && scenario.slot > myVoucher.at + FLASH_VOUCHER_SLOTS - 1;
 
   const claim = () => {
     if (!flashZone) return;
@@ -89,7 +90,11 @@ export function VisitorPage({ ticket }: { ticket: string }) {
             <header>
               <h2>Flash Voucher F&B</h2>
             </header>
-            {myVoucher ? (
+            {myVoucher && voucherExpired ? (
+              <p className="muted" data-testid="voucher-expired">
+                Voucher <span className="num">{myVoucher.code}</span> sudah kedaluwarsa.
+              </p>
+            ) : myVoucher ? (
               <div className="voucher" data-testid="voucher-code">
                 <small>Tunjukkan di kasir Food Court</small>
                 <b className="num">{myVoucher.code}</b>
