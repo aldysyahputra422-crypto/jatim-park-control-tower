@@ -124,7 +124,7 @@ export function RevenuePage() {
         <section className="card lcard" data-testid="ticket-mix">
           <header className="card-head">
             <h2>Campuran tiket</h2>
-            <SourceTag source="Terverifikasi" />
+            <SourceTag source="Observasi" />
           </header>
           <ul className="bars">
             {tickets.map((t) => (
