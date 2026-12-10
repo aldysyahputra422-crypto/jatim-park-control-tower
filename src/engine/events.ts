@@ -83,7 +83,7 @@ export function toScenario(events: readonly ParkEvent[]): Scenario {
           // "−" cancels the latest bus added by this slot; the cancellation only applies from e.at on.
           for (let i = sc.buses.length - 1; i >= 0; i--) {
             const b = sc.buses[i];
-            if (b.at <= e.at && b.cancelledAt === undefined) {
+            if (b.at <= e.at && (b.cancelledAt === undefined || b.cancelledAt > e.at)) {
               b.cancelledAt = e.at;
               break;
             }
