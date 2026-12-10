@@ -80,6 +80,12 @@ describe('event timeline', () => {
     const rewound = { ...sc, slot: 15 };
     expect(busesToday(rewound)).toBe(1);
     expect(simulate(rewound).slots[10].busArrivals).toBe(sc.settings.busSize / 2);
+    const recancelled = toScenario([
+      { id: '1', ts: 0, at: 10, type: 'bus_added', count: 1 },
+      { id: '2', ts: 0, at: 20, type: 'bus_added', count: -1 },
+      { id: '3', ts: 0, at: 15, type: 'bus_added', count: -1 },
+    ]);
+    expect(busesToday({ ...recancelled, slot: 15 })).toBe(0);
   });
 
   it('a ticket keeps one voucher after the clock is rewound and it claims again', () => {
