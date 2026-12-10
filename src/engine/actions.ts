@@ -118,7 +118,10 @@ export function ledger(sc: Scenario): LedgerRow[] {
   }
   for (const b of sc.buses) {
     if (b.at > sc.slot) continue;
-    rows.push({ id: `b${b.at}${rows.length}`, at: b.at, time: slotLabel(b.at), kind: 'bus', label: b.count > 0 ? 'Rombongan bus masuk' : 'Bus dibatalkan', status: 'Tercatat', amountRp: 0 });
+    rows.push({ id: `b${b.at}${rows.length}`, at: b.at, time: slotLabel(b.at), kind: 'bus', label: 'Rombongan bus masuk', status: 'Tercatat', amountRp: 0 });
+    if (b.cancelledAt !== undefined && b.cancelledAt <= sc.slot) {
+      rows.push({ id: `bx${b.cancelledAt}${rows.length}`, at: b.cancelledAt, time: slotLabel(b.cancelledAt), kind: 'bus', label: 'Bus dibatalkan', status: 'Tercatat', amountRp: 0 });
+    }
   }
   return rows.sort((x, y) => y.at - x.at);
 }

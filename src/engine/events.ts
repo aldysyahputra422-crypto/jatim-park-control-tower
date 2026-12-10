@@ -39,7 +39,7 @@ export interface Scenario {
   day: DayType;
   settings: Assumptions;
   weather: { at: number; weather: Weather }[];
-  buses: { at: number; count: number }[];
+  buses: { at: number; count: number; cancelledAt?: number }[];
   actions: ExecutedAction[];
   vouchers: { at: number; ticket: string; code: string; zone: string }[];
   feedback: { at: number; ticket: string; topic: FeedbackTopic; code?: string }[];
@@ -80,10 +80,11 @@ export function toScenario(events: readonly ParkEvent[]): Scenario {
         if (e.count > 0) {
           sc.buses.push({ at: e.at, count: e.count });
         } else {
-          // "−" undoes the latest bus that has already been added by this slot.
+          // "−" cancels the latest bus added by this slot; the cancellation only applies from e.at on.
           for (let i = sc.buses.length - 1; i >= 0; i--) {
-            if (sc.buses[i].at <= e.at) {
-              sc.buses.splice(i, 1);
+            const b = sc.buses[i];
+            if (b.at <= e.at && b.cancelledAt === undefined) {
+              b.cancelledAt = e.at;
               break;
             }
           }
@@ -125,8 +126,13 @@ export function weatherAt(sc: Scenario, slot: number): Weather {
   return w;
 }
 
+/** Buses added by the current clock and not cancelled by it. */
+export function activeBuses(sc: Scenario) {
+  return visibleAt(sc.buses, sc.slot).filter((b) => b.cancelledAt === undefined || b.cancelledAt > sc.slot);
+}
+
 export function busesToday(sc: Scenario): number {
-  return Math.max(0, visibleAt(sc.buses, sc.slot).reduce((n, b) => n + b.count, 0));
+  return activeBuses(sc).reduce((n, b) => n + b.count, 0);
 }
 
 /** A Flash Voucher promo lasts 30 minutes; other actions stay on for the rest of the day. */

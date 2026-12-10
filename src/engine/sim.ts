@@ -2,7 +2,7 @@ import profilesJson from '../data/profiles.json';
 import demandJson from '../data/demand.json';
 import { DEFAULT_ASSUMPTIONS, type Assumptions } from '../data/assumptions';
 import { RIDES, SLOTS, TICKETS, type DayType, type Ride, type TicketId } from '../data/park';
-import { isActive, visibleAt, weatherAt, type Scenario, type Weather } from './events';
+import { activeBuses, isActive, visibleAt, weatherAt, type Scenario, type Weather } from './events';
 import { signed, unit } from './rng';
 import { statusOf, type Status } from './status';
 
@@ -82,7 +82,7 @@ const REF = baseArrivals(DEFAULT_ASSUMPTIONS.visitorsWeekday, dwellSlots(DEFAULT
 
 function busArrivalsAt(sc: Scenario, slot: number, size: number) {
   let n = 0;
-  for (const b of visibleAt(sc.buses, sc.slot)) {
+  for (const b of activeBuses(sc)) {
     const lastSlot = b.at >= SLOTS - 1;
     if (slot === b.at) n += lastSlot ? b.count * size : (b.count * size) / 2;
     else if (slot === b.at + 1) n += (b.count * size) / 2;
