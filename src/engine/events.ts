@@ -93,9 +93,11 @@ export function toScenario(events: readonly ParkEvent[]): Scenario {
         sc.actions.push({ id: e.id, at: e.at, action: e.action, target: e.target });
         break;
       case 'voucher_claimed':
+        sc.vouchers = sc.vouchers.filter((v) => v.ticket !== e.ticket);
         sc.vouchers.push({ at: e.at, ticket: e.ticket, code: e.code, zone: e.zone });
         break;
       case 'feedback_submitted':
+        sc.feedback = sc.feedback.filter((f) => f.ticket !== e.ticket);
         sc.feedback.push({ at: e.at, ticket: e.ticket, topic: e.topic, code: e.code });
         break;
       case 'settings_set':
