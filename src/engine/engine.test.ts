@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RIDES, SLOTS } from '../data/park';
 import { recommend, withAction } from './actions';
-import { emptyScenario, toScenario, weatherAt, type Scenario } from './events';
+import { busesToday, emptyScenario, toScenario, weatherAt, type Scenario } from './events';
 import { simulate } from './sim';
 import { statusOf } from './status';
 
@@ -75,8 +75,19 @@ describe('event timeline', () => {
       { id: '2', ts: 0, at: 20, type: 'clock_set', slot: 20 },
       { id: '3', ts: 0, at: 20, type: 'bus_added', count: -1 },
     ]);
-    expect(sc.buses).toEqual([]);
+    expect(busesToday(sc)).toBe(0);
     expect(simulate(sc).slots[10].busArrivals).toBe(0);
+    const rewound = { ...sc, slot: 15 };
+    expect(busesToday(rewound)).toBe(1);
+    expect(simulate(rewound).slots[10].busArrivals).toBe(sc.settings.busSize / 2);
+  });
+
+  it('a ticket keeps one voucher after the clock is rewound and it claims again', () => {
+    const sc = toScenario([
+      { id: '1', ts: 0, at: 14, type: 'voucher_claimed', ticket: 'T1', code: 'FV-A', zone: 'C' },
+      { id: '2', ts: 0, at: 12, type: 'voucher_claimed', ticket: 'T1', code: 'FV-B', zone: 'C' },
+    ]);
+    expect(sc.vouchers).toEqual([{ at: 12, ticket: 'T1', code: 'FV-B', zone: 'C' }]);
   });
 
   it('a bus at the last slot brings all its passengers in that slot', () => {
