@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RIDES } from '../data/park';
+import { RIDES, SLOTS } from '../data/park';
 import { recommend, withAction } from './actions';
-import { emptyScenario, type Scenario } from './events';
+import { emptyScenario, toScenario, weatherAt, type Scenario } from './events';
 import { simulate } from './sim';
 import { statusOf } from './status';
 
@@ -59,6 +59,29 @@ describe('simulate', () => {
     const bus = simulate({ ...sc, buses: [{ at: sc.slot, count: 2 }] });
     expect(bus.current.inPark - base.current.inPark).toBeGreaterThan(40);
     expect(bus.slots[sc.slot + 1].busArrivals).toBe(50);
+  });
+});
+
+describe('event timeline', () => {
+  it('weather set after rewinding the clock does not override a later change', () => {
+    const sc: Scenario = { ...emptyScenario(), slot: 24, weather: [{ at: 20, weather: 'hujan' }, { at: 12, weather: 'kabut' }] };
+    expect(weatherAt(sc, 15)).toBe('kabut');
+    expect(weatherAt(sc, 22)).toBe('hujan');
+  });
+
+  it('removing a bus undoes the latest arrived bus', () => {
+    const sc = toScenario([
+      { id: '1', ts: 0, at: 10, type: 'bus_added', count: 1 },
+      { id: '2', ts: 0, at: 20, type: 'clock_set', slot: 20 },
+      { id: '3', ts: 0, at: 20, type: 'bus_added', count: -1 },
+    ]);
+    expect(sc.buses).toEqual([]);
+    expect(simulate(sc).slots[10].busArrivals).toBe(0);
+  });
+
+  it('a bus at the last slot brings all its passengers in that slot', () => {
+    const sc: Scenario = { ...emptyScenario(), slot: SLOTS - 1, buses: [{ at: SLOTS - 1, count: 1 }] };
+    expect(simulate(sc).slots[SLOTS - 1].busArrivals).toBe(sc.settings.busSize);
   });
 });
 
