@@ -103,7 +103,13 @@ export function visibleAt<T extends { at: number }>(items: readonly T[], slot: n
 
 export function weatherAt(sc: Scenario, slot: number): Weather {
   let w: Weather = 'cerah';
-  for (const item of sc.weather) if (item.at <= slot && item.at <= sc.slot) w = item.weather;
+  let at = -1;
+  for (const item of sc.weather) {
+    if (item.at <= slot && item.at <= sc.slot && item.at >= at) {
+      w = item.weather;
+      at = item.at;
+    }
+  }
   return w;
 }
 
