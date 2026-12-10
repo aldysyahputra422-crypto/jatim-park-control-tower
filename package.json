@@ -1,0 +1,33 @@
+{
+  "name": "jatim-park-control-tower",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jatim Park 1: Live Operations & Dynamic Revenue Control Tower — static client-side simulator",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test e2e/smoke.spec.ts",
+    "demo": "playwright test e2e/demo.spec.ts && node e2e/compose-demo.mjs",
+    "data": "python3 tools/data/build_profiles.py .data"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
