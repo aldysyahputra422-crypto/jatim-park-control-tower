@@ -175,7 +175,7 @@ export function simulate(sc: Scenario): DayResult {
       ((inPark * a.fnbPerCapita) / dwell) * LUNCH[s] * (1 + 0.5 * toFnb) * (1 + (flashZones.length ? a.flashVoucherUplift : 0));
     const merchRevenue = normalExits * a.merchPerCapita + earlyLeavers * a.merchPerCapita * 0.5;
     const fastTrackRevenue = rides.reduce(
-      (n, rs) => (isActive(sc, 'fast_track', rs.id, s) && rs.status !== 'black' ? n + rs.capacity * a.fastTrackUptake * a.fastTrackPrice : n),
+      (n, rs) => (isActive(sc, 'fast_track', rs.id, s) && rs.status !== 'black' ? n + Math.min(rs.queue, rs.capacity) * a.fastTrackUptake * a.fastTrackPrice : n),
       0,
     );
     const claims = visibleAt(sc.vouchers, sc.slot).filter((v) => v.at === s).length;
