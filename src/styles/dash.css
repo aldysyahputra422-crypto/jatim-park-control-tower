@@ -653,3 +653,16 @@ a.alert:hover { border-color: var(--line-3); background: var(--surface-3); }
 @media (max-width: 767px) {
   .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
 }
+
+/* Visitor portal renders a light phone screen inside the dark shell. */
+.phone-body {
+  --l-text: #16181b;
+  --l-muted: #5d6168;
+  --l-line: rgba(0, 0, 0, 0.08);
+  --text: #16181b;
+  --text-2: #3a3d42;
+  --text-3: #5d6168;
+  color: #16181b;
+}
+.phone-body .ticket { --d-text: #f4f4f5; --d-muted: #b4b4bb; }
+.chip-light { background: var(--surface-2); border-color: var(--line-2); color: var(--text); }
