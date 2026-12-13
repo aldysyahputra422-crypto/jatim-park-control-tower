@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Tooltip, XAxis, YAxis } from 'recharts';
 import { CATEGORY_LABEL, type Category } from '../../analytics/calendar';
-import { byCategory, byDow, calendarCounts, MONTHS } from '../../analytics/filters';
+import { byCategory, byDow, calendarCounts, matchesTag, MONTHS } from '../../analytics/filters';
 import { RAIN_BINS, RAIN_BINS_NOTE } from '../../analytics/proxy';
 import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
@@ -23,7 +23,10 @@ export function MusimPage() {
     const per = (Object.keys(presetYears) as PresetId[]).map((id) => byDow(presetYears[id].filter((d) => shown.has(d.date))));
     return per[0].map((r, i) => ({ label: r.label, datar: per[0][i].avg, moderat: per[1][i].avg, tajam: per[2][i].avg }));
   }, [presetYears, days]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cats = byCategory(days);
+  const ordinaryWeekdays = days.filter((d) => matchesTag(d, 'biasa'));
+  const cats = byCategory(days).map((c) =>
+    c.category === 'biasa' ? { ...c, label: 'Hari kerja biasa', days: ordinaryWeekdays.length, visitors: ordinaryWeekdays.reduce((n, d) => n + d.visitors, 0), avg: ordinaryWeekdays.length ? ordinaryWeekdays.reduce((n, d) => n + d.visitors, 0) / ordinaryWeekdays.length : 0 } : c,
+  );
   const rainMonths = MONTHS.map((label, i) => {
     const ds = year.filter((d) => d.month === i + 1);
     return { label, rainy: ds.filter((d) => d.rainy).length, mm: ds.reduce((n, d) => n + d.rainMm, 0) / ds.length };
@@ -177,7 +180,7 @@ export function MusimPage() {
                   <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Rata-rata/hari (S)']} />
                   <Bar dataKey="avg" radius={[4, 4, 0, 0]} isAnimationActive={false} cursor="pointer" onClick={(_, i) => {
                     const c = cats[i].category;
-                    setFilters({ tags: c === 'biasa' ? [] : [c], tagBasis: 'model' });
+                    setFilters({ tags: [c], tagBasis: 'model' });
                   }}>
                     {cats.map((c) => (
                       <Cell key={c.category} fill={CLASS_COLOR.Simulasi} fillOpacity={c.category === 'biasa' ? 0.45 : 1} />
