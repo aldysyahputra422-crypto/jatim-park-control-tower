@@ -2,7 +2,7 @@ import { daysUntil, localISO, upcomingHolidays, isLongWeekend } from '../../anal
 import { SOURCE_BY_ID } from '../../analytics/sources';
 import { ageLabel, combineStatus, type FreshStatus } from '../../live/freshness';
 import { BMKG, OM_AIR, OM_FORECAST } from '../../live/registry';
-import { useLive, useLiveRegistry } from '../../live/useLive';
+import { useLive, useLiveRegistry, type LiveState } from '../../live/useLive';
 import { aqiBand, type NowCast } from '../../live/weather';
 import { Icon } from '../dash/icons';
 import { StatusPill } from '../dash/viz';
@@ -21,10 +21,16 @@ export const PROV_WX: ProvInfo = {
 export const PROV_AIR: ProvInfo = { title: 'Kualitas udara termodelkan (CAMS)', cls: 'Prakiraan', sources: ['S20'], note: 'Model grid ±40 km, bukan sensor di lokasi.' };
 export const PROV_HOL: ProvInfo = { title: 'Kalender libur resmi 2026–2027', cls: 'Observasi', grade: 'A', sources: ['S17', 'S18'], note: 'Tanggal dari SKB 3 Menteri. Efek libur terhadap kunjungan JTP1 tidak diukur.' };
 
+/** Cached payloads past their stale TTL are kept for diagnostics but never shown as current data. */
+const usable = (s: FreshStatus) => s === 'Live' || s === 'Delayed' || s === 'Stale';
+function current<T>(l: LiveState<T>): LiveState<T> {
+  return usable(l.status) ? l : { ...l, data: null };
+}
+
 export function useWeather() {
-  const bmkg = useLive(BMKG);
-  const om = useLive(OM_FORECAST);
-  const air = useLive(OM_AIR);
+  const bmkg = current(useLive(BMKG));
+  const om = current(useLive(OM_FORECAST));
+  const air = current(useLive(OM_AIR));
   const status: FreshStatus = combineStatus(bmkg.status, om.status);
   const now: (NowCast & { provider: string }) | null = bmkg.data ? { ...bmkg.data.now, provider: 'BMKG' } : om.data ? { ...om.data.now, provider: 'Open-Meteo' } : null;
   const hours = bmkg.data?.slots.length ? bmkg.data.slots : (om.data?.hours ?? []);
@@ -109,7 +115,7 @@ export function WeatherNow({ days = true }: { days?: boolean }) {
 }
 
 export function AirChip() {
-  const air = useLive(OM_AIR);
+  const air = current(useLive(OM_AIR));
   if (!air.data) return <StatusPill status={air.status} />;
   const b = aqiBand(air.data.aqi);
   return (
