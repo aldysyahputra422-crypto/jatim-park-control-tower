@@ -160,7 +160,7 @@ export function PengunjungPage() {
             <Icon name="lock" size={15} />
             <div>
               <b>Forecast statistik: terkunci</b>
-              <p>Dibuka setelah syarat berikut terpenuhi. MAPE dari penelitian lain tidak dipakai sebagai akurasi dashboard.</p>
+              <p>Dibuka setelah syarat berikut terpenuhi. Angka akurasi dari penelitian lain tidak dipakai sebagai akurasi dashboard ini.</p>
               <ul>
                 {FORECAST_REQUIREMENTS.map((r) => (
                   <li key={r}>{r}</li>
@@ -288,7 +288,7 @@ export function PengunjungPage() {
               prov={PROV.daily}
               uses={DAILY_DIMS}
               span={4}
-              note="Klik baris untuk membuka tanggal itu di Simulator Operasional (drill-through)."
+              note="Klik baris untuk membuka tanggal itu di Simulator Operasional."
             >
               <DataTable
                 name="harian-2023"

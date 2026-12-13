@@ -19,7 +19,7 @@ import { Ring, Tornado, type TornadoRow } from '../dash/viz';
 const REV_USES = [...DAILY_DIMS, 'ticket'] as const;
 
 export const PROV_SENS = {
-  title: 'Sensitivitas revenue tersimulasi',
+  title: 'Penggerak revenue tersimulasi',
   cls: 'Simulasi' as const,
   sources: ['S01', 'S07'],
   indicators: ['R2', 'R3', 'R5'],
@@ -105,10 +105,10 @@ export function KeuanganPage() {
                 ]}
               />
             </Panel>
-            <Panel title="Sensitivitas: parameter mana yang paling menggerakkan revenue?" ind={['R2', 'R3']} prov={PROV_SENS} uses={[...REV_USES]} span={2} testId="fin-tornado" note="Merah = batas bawah, hijau = batas atas. Angka kanan = setengah rentang dampak.">
+            <Panel title="Apa yang paling menggerakkan revenue?" ind={['R2', 'R3']} prov={PROV_SENS} uses={[...REV_USES]} span={2} testId="fin-tornado" note="Batang terpanjang = asumsi yang paling mengubah revenue. Merah = skenario rendah, hijau = skenario tinggi. Angka kanan = ± dampak. (Analisis sensitivitas / tornado.)">
               <Tornado rows={sens} base={revSum.total} fmt={rpM} />
             </Panel>
-            <Panel title="Revenue harian & rata-rata bergerak 7 hari" ind={['R3']} prov={PROV.revenue} uses={[...REV_USES]} span={4} testId="fin-ma" note="Rata-rata bergerak dihitung atas hari yang lolos filter, berurutan menurut tanggal.">
+            <Panel title="Revenue harian & tren 7 hari" ind={['R3']} prov={PROV.revenue} uses={[...REV_USES]} span={4} testId="fin-ma" note="Rata-rata bergerak dihitung atas hari yang lolos filter, berurutan menurut tanggal.">
               <ChartBox height={240} label="Revenue harian tersimulasi dan rata-rata bergerak 7 hari">
                 <LineChart data={ma} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />
@@ -121,7 +121,7 @@ export function KeuanganPage() {
               </ChartBox>
               <Legend2 items={[{ color: CLASS_COLOR.Simulasi, label: 'Revenue harian tersimulasi' }, { color: UI.orange, label: 'Rata-rata bergerak 7 hari' }]} />
             </Panel>
-            <Panel title="Varians antar preset kalender" ind={['R3', 'T2']} prov={PROV.revenue} uses={[...REV_USES]} span={2} testId="fin-variance" note="Total pengunjung tetap 737.650; varians berasal dari pergeseran hari weekday/weekend yang mengubah harga.">
+            <Panel title="Selisih revenue antar skenario kalender" ind={['R3', 'T2']} prov={PROV.revenue} uses={[...REV_USES]} span={2} testId="fin-variance" note="Total pengunjung tetap 737.650; selisihnya muncul karena pergeseran hari kerja/akhir pekan yang mengubah harga tiket.">
               <div className="variance">
                 {variance.map((v) => {
                   const base = variance.find((x) => x.id === 'moderat')!.total || 1;

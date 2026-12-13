@@ -21,9 +21,9 @@ export const PROV = {
     cls: 'Proksi',
     sources: ['S14', 'J1'],
     indicators: ['A3', 'A4', 'A5', 'A7'],
-    note: 'PortAventura World / Tivoli Gardens. Bukan antrean, utilisasi, atau downtime aktual JTP1.',
+    note: 'PortAventura World / Tivoli Gardens. Bukan antrean, keterisian, atau waktu tutup aktual JTP1.',
   },
-  riderShare: { title: 'Rider share tersimulasi', cls: 'Simulasi', sources: ['S14'], indicators: ['A2'], note: 'Kapasitas × utilisasi proksi; bukan popularitas aktual.' },
+  riderShare: { title: 'Porsi penumpang tersimulasi', cls: 'Simulasi', sources: ['S14'], indicators: ['A2'], note: 'Kapasitas × keterisian proksi; bukan popularitas aktual.' },
   price: { title: 'Harga tiket 2026', cls: 'Observasi', grade: 'C', sources: ['S07'], indicators: ['R1', 'R6'] },
   revenue: {
     title: 'Revenue tersimulasi · basis harga 2026',

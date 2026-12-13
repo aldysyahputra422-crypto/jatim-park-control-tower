@@ -127,7 +127,7 @@ export function MusimPage() {
           </div>
           <p className="muted small">Model memakai satu kategori per hari: Lebaran → Nataru → libur nasional → cuti bersama → libur sekolah → Ramadan. Kalender asli bisa lebih dari satu.</p>
         </Panel>
-        <Panel title="Peluang hujan per bulan, Batu (reanalysis)" ind={['T5']} prov={PROV.rain} uses={[]} span={2} note={`Hari hujan = ≥${n1(scenario.params.rainThresholdMm)} mm pada jam 08–16 (ambang diatur di Methodology Center).`}>
+        <Panel title="Peluang hujan per bulan, Batu (model cuaca)" ind={['T5']} prov={PROV.rain} uses={[]} span={2} note={`Hari hujan = ≥${n1(scenario.params.rainThresholdMm)} mm pada jam 08–16 (ambang diatur di Methodology Center).`}>
           <ChartBox height={210} label="Hari hujan per bulan dari reanalysis ERA5">
             <BarChart data={rainMonths} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke={GRID} vertical={false} />

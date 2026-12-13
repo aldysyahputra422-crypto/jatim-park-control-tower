@@ -23,7 +23,7 @@ function heatColor(v: number, max: number) {
 
 type MapMetric = 'p90' | 'util' | 'down';
 const LEGEND = {
-  p90: [{ tone: 'ok', label: '< 20′' }, { tone: 'warn', label: '20–40′' }, { tone: 'bad', label: '≥ 40′' }],
+  p90: [{ tone: 'ok', label: '< 20 mnt' }, { tone: 'warn', label: '20–40 mnt' }, { tone: 'bad', label: '≥ 40 mnt' }],
   util: [{ tone: 'ok', label: '< 60%' }, { tone: 'warn', label: '60–85%' }, { tone: 'bad', label: '≥ 85%' }],
   down: [{ tone: 'ok', label: '< 5%' }, { tone: 'warn', label: '5–15%' }, { tone: 'bad', label: '≥ 15%' }],
 } as const;
@@ -52,7 +52,7 @@ export function AntreanPage() {
   const [metric, setMetric] = useState<MapMetric>('p90');
   const mapItems: MapItem[] = stats.map((s) =>
     metric === 'p90'
-      ? { id: s.ride.id, name: s.ride.name, value: `${n0(s.p90Wait)}′`, tone: toneFor(s.p90Wait, 20, 40), weight: s.p90Wait / maxP90 }
+      ? { id: s.ride.id, name: s.ride.name, value: `${n0(s.p90Wait)} mnt`, tone: toneFor(s.p90Wait, 20, 40), weight: s.p90Wait / maxP90 }
       : metric === 'util'
         ? { id: s.ride.id, name: s.ride.name, value: pct1(s.utilization), tone: toneFor(s.utilization, 0.6, 0.85), weight: s.utilization }
         : { id: s.ride.id, name: s.ride.name, value: pct1(s.downtimeShare), tone: toneFor(s.downtimeShare, 0.05, 0.15), weight: s.downtimeShare * 3 },
@@ -60,7 +60,7 @@ export function AntreanPage() {
   return (
     <main className="page">
       <PageHead page="antrean" />
-      <Block kind="sim" title="Pola antrean & kapasitas (proksi eksternal)" hint="Kurva dari PortAventura World / Tivoli Gardens (S14) × skala antrean. Bukan antrean, utilisasi, atau downtime aktual JTP1.">
+      <Block kind="sim" title="Pola antrean & kapasitas (proksi eksternal)" hint="Pola dari taman lain (PortAventura World, Tivoli Gardens) yang diskalakan ke JTP1. Bukan antrean, keterisian, atau waktu tutup aktual JTP1.">
         {rides.length === 0 ? (
           <div className="span-4">
             <Empty>Tidak ada wahana yang cocok dengan filter zona, wahana, dan tipe saat ini.</Empty>
@@ -69,10 +69,10 @@ export function AntreanPage() {
         <>
         <div className="kpis span-4">
           <Kpi ind="A4" icon="queue" label="Antrean puncak (pola)" value={`${n0(peak.v)} mnt`} sub={peak.ride ? `${peak.ride} · ${peak.hour}` : 'tidak ada wahana'} cls="Proksi" prov={PROV.proxy} testId="kpi-q-peak" accent />
-          <Kpi ind="A3" icon="alert" label="Bottleneck P90" value={bottleneck ? `${n0(bottleneck.p90Wait)} mnt` : '–'} sub={bottleneck ? bottleneck.ride.name : '–'} cls="Proksi" prov={PROV.proxy} testId="kpi-q-bottleneck" />
-          <Kpi ind="A5" icon="capacity" label="Utilisasi tertimbang" value={pct1(util)} sub="bobot kapasitas · proksi" cls="Proksi" prov={PROV.proxy} />
-          <Kpi ind="O4" icon="ride" label="Kapasitas teoretis" value={`${n0(capHour)}/jam`} sub={`${stats.length} wahana · proksi`} cls="Proksi" prov={PROV.proxy} />
-          <Kpi ind="A7" icon="clock" label="Downtime rata-rata" value={pct1(down)} sub="porsi slot tutup · proksi" cls="Proksi" prov={PROV.proxy} />
+          <Kpi ind="A3" icon="alert" label="Wahana paling macet" help="Jam padat = angka P90: 9 dari 10 slot waktu antreannya lebih pendek dari angka ini." value={bottleneck ? `${n0(bottleneck.p90Wait)} mnt` : '–'} sub={bottleneck ? bottleneck.ride.name : '–'} cls="Proksi" prov={PROV.proxy} testId="kpi-q-bottleneck" />
+          <Kpi ind="A5" icon="capacity" label="Keterisian kapasitas" help="Keterisian = utilisasi: penumpang dibagi kapasitas teoretis wahana. Dibobot kapasitas tiap wahana." value={pct1(util)} sub="semua wahana · proksi" cls="Proksi" prov={PROV.proxy} />
+          <Kpi ind="O4" icon="ride" label="Kapasitas maksimum" help="Kapasitas teoretis: jumlah penumpang per jam kalau semua wahana berjalan penuh." value={`${n0(capHour)}/jam`} sub={`${stats.length} wahana · proksi`} cls="Proksi" prov={PROV.proxy} />
+          <Kpi ind="A7" icon="clock" label="Rata-rata waktu tutup" help="Waktu tutup = downtime: porsi slot jam operasional saat wahana tidak beroperasi." value={pct1(down)} sub="porsi jam operasional · proksi" cls="Proksi" prov={PROV.proxy} />
         </div>
         <Panel
           title="Peta tekanan wahana"
@@ -81,12 +81,12 @@ export function AntreanPage() {
           uses={[...RIDE_USES]}
           span={2}
           testId="queue-map"
-          note="Warna dan angka dari pola proksi eksternal × skala antrean, ditempatkan di peta resmi. Klik titik untuk cross-filter."
-          actions={<Seg label="Metrik peta" value={metric} onChange={setMetric} testId="queue-map-metric" options={[{ v: 'p90', l: 'P90' }, { v: 'util', l: 'Utilisasi' }, { v: 'down', l: 'Downtime' }]} />}
+          note="Warna dan angka dari pola proksi eksternal × skala antrean, ditempatkan di peta resmi. Klik titik untuk menyaring halaman ke wahana itu."
+          actions={<Seg label="Metrik peta" value={metric} onChange={setMetric} testId="queue-map-metric" options={[{ v: 'p90', l: 'Antrean' }, { v: 'util', l: 'Keterisian' }, { v: 'down', l: 'Tutup' }]} />}
         >
           <OfficialMap items={mapItems} selected={f.ride} onPick={(id) => setFilters({ ride: f.ride === id ? 'all' : id })} legend={[...LEGEND[metric]]} />
         </Panel>
-        <Panel title="Peringkat bottleneck (P90 vs rata-rata)" ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2} testId="queue-rank">
+        <Panel title="Wahana paling macet" note="Batang tebal = antrean jam padat, garis tipis = antrean biasa. Jam padat = angka P90: 9 dari 10 slot waktu antreannya lebih pendek dari angka ini." ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2} testId="queue-rank">
           <div className="rank">
             {ranked.map((s, i) => (
               <div className="rank-row" key={s.ride.id}>
@@ -105,7 +105,7 @@ export function AntreanPage() {
             ))}
           </div>
         </Panel>
-        <Panel title="Heatmap antrean per jam" ind={['A4']} prov={PROV.proxy} uses={[...RIDE_USES]} span={4} testId="queue-heatmap" note="Menit tunggu median per jam (pola proksi × skala). Klik nama wahana untuk cross-filter.">
+        <Panel title="Heatmap antrean per jam" ind={['A4']} prov={PROV.proxy} uses={[...RIDE_USES]} span={4} testId="queue-heatmap" note="Menit tunggu median per jam (pola proksi × skala). Klik nama wahana untuk menyaring halaman.">
           <div className="heat" style={{ gridTemplateColumns: `minmax(120px, 160px) repeat(${HOURS.length}, minmax(38px, 1fr))` }}>
             <span />
             {HOURS.map((h) => (

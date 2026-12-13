@@ -156,9 +156,9 @@ export function BriefPage() {
               <Tag cls="Simulasi" />
             </div>
             <div>
-              <span className="b-label">{acc ? 'Akurasi vs data aktual' : 'Bottleneck P90'}</span>
-              <b className="num" data-testid="brief-kpi4">{acc ? (acc.mape === null ? '–' : `MAPE ${pct1(acc.mape)}`) : top5[0] ? `${top5[0].p90} mnt` : '–'}</b>
-              <span className="b-sub">{acc ? `${acc.n} hari data unggahan${acc.wape === null ? '' : ` · WAPE ${pct1(acc.wape)}`}` : top5[0] ? `${top5[0].name} · pola proksi` : 'tidak ada wahana di filter'}</span>
+              <span className="b-label">{acc ? 'Akurasi vs data aktual' : 'Wahana paling macet'}</span>
+              <b className="num" data-testid="brief-kpi4">{acc ? (acc.mape === null ? '–' : `meleset ${pct1(acc.mape)}/hari`) : top5[0] ? `${top5[0].p90} mnt` : '–'}</b>
+              <span className="b-sub">{acc ? `${acc.n} hari data unggahan${acc.wape === null ? '' : ` · ${pct1(acc.wape)} dari total`}` : top5[0] ? `${top5[0].name} · antrean jam padat · proksi` : 'tidak ada wahana di filter'}</span>
               {acc ? <Tag cls="Observasi" text="Observasi (unggahan) vs Simulasi" /> : <Tag cls="Proksi" text="Proksi eksternal" />}
             </div>
           </section>
@@ -202,7 +202,7 @@ export function BriefPage() {
               <Tag cls="Simulasi" text={acc ? 'Batang Simulasi · garis Observasi (unggahan)' : 'Simulasi · total 2023 dikunci 737.650'} />
             </figure>
             <figure>
-              <figcaption>Antrean P90 tertinggi (menit)</figcaption>
+              <figcaption>Antrean jam padat tertinggi (menit)</figcaption>
               {top5.length ? (
                 <BarChart width={318} height={196} data={top5} layout="vertical" margin={{ top: 4, right: 26, bottom: 0, left: 0 }}>
                   <XAxis type="number" hide />
@@ -260,7 +260,7 @@ export function BriefPage() {
             <div>
               <h2>Batasan</h2>
               <ul>
-                <li>Antrean, utilisasi, dan revenue: simulasi atau proksi, bukan data operasional JTP1.</li>
+                <li>Antrean, keterisian wahana, dan revenue: simulasi atau proksi, bukan data operasional JTP1.</li>
                 <li>Revenue = pengunjung tersimulasi 2023 × harga tiket 2026.</li>
                 <li>{acc ? `Akurasi diuji terhadap ${acc.n} hari data unggahan pengguna (belum diverifikasi).` : 'Belum ada data aktual harian untuk menguji akurasi simulasi.'}</li>
               </ul>

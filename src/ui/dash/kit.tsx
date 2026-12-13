@@ -179,7 +179,9 @@ export function Kpi({
   prov,
   icon,
   accent,
+  help,
 }: {
+  help?: string;
   icon?: string;
   accent?: boolean;
   label: string;
@@ -197,6 +199,7 @@ export function Kpi({
         <Badge icon={icon ?? CLASS_ICON[cls]} cls={cls} />
         <div>
           <span className="kpi-label">{label}</span>
+          {help && <Tip text={help} align="start" />}
         </div>
         <IndChips ids={[ind]} />
       </div>

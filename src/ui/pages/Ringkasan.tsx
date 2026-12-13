@@ -145,7 +145,7 @@ export function RingkasanPage() {
               ind="V3"
               label="Pengunjung aktual (unggahan)"
               value={n0(acc.actualTotal)}
-              sub={`${acc.n} hari cocok${f.showSim && acc.wape !== null ? ` · WAPE ${pct1(acc.wape)}` : ''}`}
+              sub={`${acc.n} hari cocok${f.showSim && acc.wape !== null ? ` · simulasi meleset ${pct1(acc.wape)}` : ''}`}
               cls="Observasi"
               prov={PROV.actual}
               testId="kpi-actual"
@@ -166,9 +166,9 @@ export function RingkasanPage() {
               <Kpi ind="V3" label="Rata-rata per hari" value={n0(days.length ? total / days.length : 0)} sub="tersimulasi" cls="Simulasi" prov={PROV.daily} />
               <Kpi ind="R2" label="Revenue tersimulasi" value={rpM(revSum.total)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} testId="kpi-sim-revenue" />
               <Kpi ind="R5" label="Per-capita tersimulasi" value={rpM(revSum.perCapita)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} />
-              <Kpi ind="A2" label="Rider share teratas" value={top ? pct1(top.riderShare) : '–'} sub={top ? `${top.ride.name} · proksi` : 'Tidak ada wahana'} cls="Simulasi" prov={PROV.riderShare} />
+              <Kpi ind="A2" label="Wahana paling ramai" help="Porsi penumpang = rider share: bagian dari seluruh penumpang wahana yang naik wahana ini." value={top ? pct1(top.riderShare) : '–'} sub={top ? `${top.ride.name} · proksi` : 'Tidak ada wahana'} cls="Simulasi" prov={PROV.riderShare} />
             </div>
-            <Panel title="Pengunjung tersimulasi per bulan" ind={['V3']} prov={PROV.daily} uses={DAILY_DIMS} span={3} note="Klik batang bulan untuk cross-filter seluruh halaman.">
+            <Panel title="Pengunjung tersimulasi per bulan" ind={['V3']} prov={PROV.daily} uses={DAILY_DIMS} span={3} note="Klik batang bulan untuk menyaring seluruh halaman.">
               <ChartBox height={240} label="Batang pengunjung tersimulasi per bulan 2023">
                 <BarChart data={months} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />

@@ -43,7 +43,7 @@ export function useExternalAlerts(): Alert[] {
       href: href('musim', query),
     });
   }
-  if (w.air.data && w.air.data.aqi > 100) out.push({ sev: 'mid', icon: 'wind', title: `AQI termodelkan ${w.air.data.aqi} (${aqiBand(w.air.data.aqi).label})`, detail: 'Model CAMS grid ±40 km, bukan sensor di taman. Perhatikan pengunjung sensitif di wahana outdoor.', tag: 'Prakiraan' });
+  if (w.air.data && w.air.data.aqi > 100) out.push({ sev: 'mid', icon: 'wind', title: `Kualitas udara (model) AQI ${w.air.data.aqi} (${aqiBand(w.air.data.aqi).label})`, detail: 'Model CAMS grid ±40 km, bukan sensor di taman. Perhatikan pengunjung sensitif di wahana outdoor.', tag: 'Prakiraan' });
   if (!w.now && w.status !== 'Loading') out.push({ sev: 'info', icon: 'alert', title: 'Prakiraan live tidak tersedia', detail: 'Simulator tetap memakai skenario cuaca berlabel Simulasi.', tag: 'Monitoring', href: href('metodologi', query, 'monitoring') });
   return out;
 }
@@ -92,7 +92,7 @@ export function CuacaPage() {
           <SourceHealth />
         </Panel>
       </Block>
-      <Block kind="obs" title="Konteks hujan 2023 (reanalysis)" hint="ERA5 lewat Open-Meteo, kelas Konteks termodelkan. Dipakai untuk membentuk distribusi simulasi 2023.">
+      <Block kind="obs" title="Konteks hujan 2023 (model cuaca)" hint="Reanalysis ERA5 lewat Open-Meteo, kelas Konteks termodelkan. Dipakai untuk membentuk distribusi simulasi 2023.">
         <Panel title="Pita hari hujan 2023 per bulan" ind={['T5']} prov={PROV.rain} uses={[]} span={4} testId="rain-tape" note={`Kotak terisi = hari hujan menurut ambang ≥${n1(scenario.params.rainThresholdMm)} mm pukul 08–16 (parameter D5).`}>
           <div className="tape" role="img" aria-label="Pita hari hujan 2023 per bulan">
             {rainyByMonth.map((days, m) => (

@@ -178,7 +178,7 @@ export const INDICATORS: Indicator[] = [
   {
     id: 'A2',
     group: 'Attraction & Experience',
-    name: 'Rider share tersimulasi',
+    name: 'Porsi penumpang per wahana (simulasi)',
     refs: 'S14',
     cls: 'P·S',
     component: 'Bar terurut',
@@ -191,13 +191,13 @@ export const INDICATORS: Indicator[] = [
   {
     id: 'A3',
     group: 'Attraction & Experience',
-    name: 'Pola antrean rata-rata & P90 (proksi)',
+    name: 'Antrean biasa & jam padat (proksi)',
     refs: 'S14, J1',
     cls: 'P',
     component: 'Bar + tabel',
     status: 'ada',
     page: 'wahana',
-    formula: 'Rata-rata median per slot dan maksimum P90 antrean proksi × skala antrean.',
+    formula: 'Rata-rata median per slot dan maksimum P90 (jam padat: 9 dari 10 slot lebih pendek) antrean proksi × skala antrean.',
     validation: 'Belum tervalidasi',
     need: undefined,
   },
@@ -217,7 +217,7 @@ export const INDICATORS: Indicator[] = [
   {
     id: 'A5',
     group: 'Attraction & Experience',
-    name: 'Pola utilisasi kapasitas (proksi)',
+    name: 'Keterisian kapasitas wahana (proksi)',
     refs: 'S14',
     cls: 'P',
     component: 'Bar + kolom tabel',
@@ -243,7 +243,7 @@ export const INDICATORS: Indicator[] = [
   {
     id: 'A7',
     group: 'Attraction & Experience',
-    name: 'Pola downtime (proksi)',
+    name: 'Waktu tutup wahana (proksi)',
     refs: 'S14',
     cls: 'P',
     component: 'Tabel + bar',

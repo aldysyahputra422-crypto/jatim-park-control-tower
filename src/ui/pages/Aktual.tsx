@@ -68,7 +68,7 @@ export function ActualTab() {
         )}
       </Panel>
 
-      <Panel title="Akurasi simulasi" ind={['V3', 'V5']} prov={PROV.accuracy} uses={[]} span={2} testId="actual-accuracy" note="Simulasi parameter aktif dibandingkan dengan data unggahan pada tanggal yang sama. MAPE mengabaikan hari dengan 0 pengunjung; WAPE = Σ|selisih| / Σ aktual; bias positif = simulasi lebih tinggi.">
+      <Panel title="Akurasi simulasi" ind={['V3', 'V5']} prov={PROV.accuracy} uses={[]} span={2} testId="actual-accuracy" note="Seberapa jauh simulasi meleset dari data unggahan pada tanggal yang sama. Istilah teknis: meleset per hari = MAPE (hari 0 pengunjung diabaikan), meleset dari total = WAPE (Σ|selisih| / Σ aktual), arah = bias, selisih tipikal = RMSE.">
         {!data ? (
           <Empty>Belum ada data aktual. Seluruh angka harian tetap berkelas Simulasi.</Empty>
         ) : !acc ? (
@@ -77,10 +77,10 @@ export function ActualTab() {
           <div className="acc-tiles">
             {(
               [
-                ['MAPE', acc.mape === null ? '–' : pct1(acc.mape), 'acc-mape'],
-                ['WAPE', acc.wape === null ? '–' : pct1(acc.wape), 'acc-wape'],
-                ['Bias', acc.bias === null ? '–' : pctSigned(acc.bias), 'acc-bias'],
-                ['RMSE', `${n0(acc.rmse)}/hari`, 'acc-rmse'],
+                ['Rata-rata meleset per hari', acc.mape === null ? '–' : pct1(acc.mape), 'acc-mape'],
+                ['Meleset dari total', acc.wape === null ? '–' : pct1(acc.wape), 'acc-wape'],
+                [acc.bias !== null && acc.bias < 0 ? 'Simulasi terlalu rendah' : 'Simulasi terlalu tinggi', acc.bias === null ? '–' : pctSigned(acc.bias), 'acc-bias'],
+                ['Selisih tipikal', `±${n0(acc.rmse)} orang/hari`, 'acc-rmse'],
               ] as const
             ).map(([l, v, id]) => (
               <div key={l} data-testid={id}>
@@ -89,7 +89,7 @@ export function ActualTab() {
               </div>
             ))}
             <p className="muted small">
-              {acc.n} hari cocok ({dateLabel(acc.from)} – {dateLabel(acc.to)}){acc.zeroDays ? ` · ${acc.zeroDays} hari bernilai 0 tidak dihitung di MAPE` : ''}
+              {acc.n} hari cocok ({dateLabel(acc.from)} – {dateLabel(acc.to)}){acc.zeroDays ? ` · ${acc.zeroDays} hari bernilai 0 tidak dihitung di meleset per hari` : ''}
             </p>
           </div>
         )}
@@ -127,13 +127,13 @@ export function ActualTab() {
               ]}
             />
           </Panel>
-          <Panel title="Error per kategori hari (WAPE)" ind={['V3', 'T2']} prov={PROV.accuracy} uses={[]} span={2} testId="actual-category">
-            <ChartBox height={220} label="Batang WAPE per kategori hari">
+          <Panel title="Seberapa meleset per kategori hari" ind={['V3', 'T2']} prov={PROV.accuracy} uses={[]} span={2} testId="actual-category">
+            <ChartBox height={220} label="Batang persentase meleset per kategori hari">
               <BarChart data={acc.byCategory.filter((c) => c.wape !== null)} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke={GRID} horizontal={false} />
                 <XAxis type="number" {...AXIS} tickFormatter={(v) => pct1(Number(v))} />
                 <YAxis type="category" dataKey="label" {...AXIS} width={110} />
-                <Tooltip {...tooltipStyle} formatter={(v) => [pct1(Number(v)), 'WAPE']} />
+                <Tooltip {...tooltipStyle} formatter={(v) => [pct1(Number(v)), 'Meleset dari total']} />
                 <Bar dataKey="wape" fill={CLASS_COLOR.Simulasi} radius={[0, 4, 4, 0]} isAnimationActive={false} />
               </BarChart>
             </ChartBox>
