@@ -58,6 +58,20 @@ export function PengunjungPage() {
   const actualMap = useMemo(() => new Map((actuals?.rows ?? []).map((r) => [r.date, r.visitors])), [actuals]);
   const data = useMemo(() => series(days, presetYears, gran, actualMap), [days, presetYears, gran, actualMap]);
   const hasActual = data.some((r) => r.a !== undefined);
+  const anyActual = days.some((d) => actualMap.has(d.date));
+  const granSeg = (
+    <Seg<Gran>
+      label="Granularitas"
+      testId="gran"
+      value={gran}
+      onChange={setGran}
+      options={[
+        { v: 'harian', l: 'Harian' },
+        { v: 'mingguan', l: 'Mingguan' },
+        { v: 'bulanan', l: 'Bulanan' },
+      ]}
+    />
+  );
   const segments = useMemo(
     () =>
       MONTHS.map((label, i) => {
@@ -151,9 +165,12 @@ export function PengunjungPage() {
         </Panel>
       </Block>
 
-      {!f.showSim && dailyOk && hasActual && (
+      {!f.showSim && dailyOk && anyActual && (
         <Block kind="obs" title="Data aktual unggahan" hint="Simulasi disembunyikan; hanya data harian unggahan pengguna yang ditampilkan.">
-          <Panel title="Pengunjung aktual (unggahan)" ind={['V3']} prov={PROV.actual} uses={DAILY_DIMS} span={4} testId="visitors-actual-only">
+          <Panel title="Pengunjung aktual (unggahan)" ind={['V3']} prov={PROV.actual} uses={DAILY_DIMS} span={4} testId="visitors-actual-only" actions={granSeg}>
+            {!hasActual ? (
+              <Empty>Data unggahan tidak menutup satu periode {gran === 'bulanan' ? 'bulan' : 'minggu'} penuh. Pilih granularitas Harian.</Empty>
+            ) : (
             <ChartBox height={240} label="Pengunjung aktual unggahan">
               <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke={GRID} vertical={false} />
@@ -163,6 +180,7 @@ export function PengunjungPage() {
                 <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={data.length < 3 || gran !== 'harian'} connectNulls={false} isAnimationActive={false} />
               </LineChart>
             </ChartBox>
+            )}
             <Legend2 items={[{ color: CLASS_COLOR.Observasi, label: 'Observasi · data unggahan' }]} />
           </Panel>
         </Block>
@@ -186,19 +204,7 @@ export function PengunjungPage() {
               testId="visitors-daily"
               uses={DAILY_DIMS}
               span={4}
-              actions={
-                <Seg<Gran>
-                  label="Granularitas"
-                  testId="gran"
-                  value={gran}
-                  onChange={setGran}
-                  options={[
-                    { v: 'harian', l: 'Harian' },
-                    { v: 'mingguan', l: 'Mingguan' },
-                    { v: 'bulanan', l: 'Bulanan' },
-                  ]}
-                />
-              }
+              actions={granSeg}
             >
               <ChartBox height={260} label="Pengunjung tersimulasi dengan pita skenario">
                 <ComposedChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>

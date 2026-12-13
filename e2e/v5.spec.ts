@@ -32,7 +32,7 @@ test('actual-data upload validates rows, scores accuracy, and feeds visitor pane
   await page.goto('/#/pengunjung?m=1');
   await expect(page.getByTestId('visitors-daily')).toContainText('Pengunjung aktual vs simulasi');
   await page.goto('/#/pengunjung?m=1&sim=0');
-  await expect(page.getByTestId('visitors-actual-only')).toBeVisible();
+  await expect(page.getByTestId('visitors-actual-only').locator('.recharts-line')).toHaveCount(1);
   await page.goto('/#/ringkasan?sim=0');
   await expect(page.getByTestId('kpi-actual')).not.toContainText('WAPE');
   await page.goto('/#/pengunjung?m=2');
@@ -42,6 +42,16 @@ test('actual-data upload validates rows, scores accuracy, and feeds visitor pane
   await expect(page.getByTestId('kpi-actual')).toContainText('46.500');
   await page.reload();
   await expect(page.getByTestId('kpi-actual')).toBeVisible();
+
+  await page.goto('/#/metodologi/aktual');
+  const partial = ['date,visitors', ...Array.from({ length: 10 }, (_, i) => `2023-01-${String(i + 1).padStart(2, '0')},900`)].join('\n');
+  await page.getByTestId('actual-file').setInputFiles({ name: 'partial.csv', mimeType: 'text/csv', buffer: Buffer.from(partial) });
+  await expect(page.getByTestId('actual-meta')).toContainText('10');
+  await page.goto('/#/pengunjung?m=1&sim=0');
+  const only = page.getByTestId('visitors-actual-only');
+  await expect(only).toContainText('Pilih granularitas Harian');
+  await only.getByTestId('gran').getByText('Harian').click();
+  await expect(only.locator('.recharts-line')).toHaveCount(1);
 
   await page.goto('/#/metodologi/aktual');
   await page.getByTestId('actual-clear').click();
