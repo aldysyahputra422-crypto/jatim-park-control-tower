@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['ringkasan', 'pengunjung', 'wahana', 'revenue', 'operasional', 'musim', 'simulator', 'v/JTP1-0412', 'metodologi', 'metodologi/validasi', 'metodologi/sumber', 'metodologi/indikator', 'metodologi/batasan'];
+const PAGES = ['ringkasan', 'pengunjung', 'wahana', 'revenue', 'keuangan', 'antrean', 'cuaca', 'operasional', 'musim', 'simulator', 'v/JTP1-0412', 'metodologi', 'metodologi/monitoring', 'metodologi/validasi', 'metodologi/sumber', 'metodologi/indikator', 'metodologi/batasan'];
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/bmkg/i.test(m.text()) && !/Failed to load resource|arcgisonline|WebGL/i.test(m.text())) errors.push(m.text());
+    if (m.type() === 'error' && !/Failed to load resource|arcgisonline|WebGL/i.test(m.text())) errors.push(m.text());
   });
   return errors;
 }

@@ -650,3 +650,6 @@ a.alert:hover { border-color: var(--line-3); background: var(--surface-3); }
   .var-row { grid-template-columns: 1fr auto; }
   .var-row em { grid-column: 2; }
 }
+@media (max-width: 767px) {
+  .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+}
