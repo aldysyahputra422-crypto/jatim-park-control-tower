@@ -21,6 +21,9 @@ function heatColor(v: number) {
   return `rgba(239,75,75,${Math.min(0.95, 0.5 + (v - YELLOW_MAX) / 120)})`;
 }
 
+/** Closed slots break the line instead of reading as a zero-minute wait. */
+const waitOrClosed = (r?: { status: string; wait: number }) => (r && r.status !== 'black' ? r.wait : null);
+
 export function WahanaPage() {
   const { stats, rides, filters: f, setFilters, query } = useAnalytics();
   const { scenario, day, dispatch } = useStore();
@@ -35,7 +38,7 @@ export function WahanaPage() {
     };
   });
   const sel = f.ride !== 'all' ? stats.find((s) => s.ride.id === f.ride) : undefined;
-  const curve = sel ? day.slots.map((s) => ({ t: slotLabel(s.slot), wait: s.rides.find((r) => r.id === sel.ride.id)?.wait ?? 0 })) : [];
+  const curve = sel ? day.slots.map((s) => ({ t: slotLabel(s.slot), wait: waitOrClosed(s.rides.find((r) => r.id === sel.ride.id)) })) : [];
   const pick = (id: string) => setFilters({ ride: f.ride === id ? 'all' : id });
 
   return (
@@ -101,14 +104,14 @@ export function WahanaPage() {
                 <Kpi ind="A7" label="Downtime" value={pct1(sel.downtimeShare)} sub="porsi slot tutup, proksi" cls="Proksi" prov={PROV.proxy} />
                 <Kpi ind="A2" label="Rider share" value={pct1(sel.riderShare)} sub="tersimulasi" cls="Simulasi" prov={PROV.riderShare} />
               </div>
-              <Panel title={`Antrean di simulator · ${dateLabel(scenario.date)}`} ind={['A9', 'O2']} prov={PROV.sim} uses={['ride']} span={4}>
+              <Panel title={`Antrean di simulator · ${dateLabel(scenario.date)}`} ind={['A9', 'O2']} prov={PROV.sim} uses={['ride']} span={4} note="Celah pada garis = wahana tutup (mis. hujan), bukan antrean nol.">
                 <ChartBox height={200} label="Antrean per 15 menit untuk wahana terpilih">
                   <LineChart data={curve} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
                     <CartesianGrid stroke={GRID} vertical={false} />
                     <XAxis dataKey="t" {...AXIS} minTickGap={20} />
                     <YAxis {...AXIS} width={40} unit=" m" />
                     <ReferenceLine y={YELLOW_MAX} stroke="#ef4444" strokeDasharray="4 4" />
-                    <Tooltip {...tooltipStyle} formatter={(v) => [`${v} mnt`, 'Antrean tersimulasi']} />
+                    <Tooltip {...tooltipStyle} formatter={(v) => [v == null ? 'Tutup' : `${v} mnt`, 'Antrean tersimulasi']} />
                     <Line dataKey="wait" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ChartBox>
