@@ -176,8 +176,8 @@ export const SOURCES: SourceEntry[] = [
     cls: 'Prakiraan',
     usedFor: 'Kartu cuaca Simulator Operasional',
     url: 'https://data.bmkg.go.id/prakiraan-cuaca/',
-    access: 'Terverifikasi',
-    accessNote: 'API terakses 2026-12-10 (HTTP 200); dimuat langsung di browser.',
+    access: 'Sebagian',
+    accessNote: 'API terakses 2026-12-10 (HTTP 200). Pada 2026-12-13 endpoint publik mengalihkan (301) ke halaman HTML www.bmkg.go.id, sehingga browser gagal memuat JSON; kartu cuaca jatuh ke skenario simulasi berlabel.',
   },
   {
     id: 'S14',
