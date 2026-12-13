@@ -8,8 +8,8 @@ Tanggal: 2026-12-13. Branch `devin/1797152000-control-tower-v4`, ditumpuk di ata
 |---|---|
 | `tsc --noEmit` (strict) | lolos |
 | `npm run build` | lolos (peringatan ukuran chunk saja) |
-| Unit test (Vitest) | 72/72 lolos (55 v3 + 17 baru untuk freshness, retry, timeout, cache, parser, registri, libur SKB, tanggal WIB) |
-| Playwright | 18 uji fungsional + 4 visual + 1 demo lolos (dijalankan ulang setelah logo, peta resmi, dan notasi status) |
+| Unit test (Vitest) | 79/79 lolos (55 v3 + 17 V4 + 7 parser/akurasi data aktual) |
+| Playwright | 20 uji fungsional + 4 visual lolos (termasuk 2 uji baru `e2e/v5.spec.ts`); 1 uji smoke lama sempat timeout saat beban paralel tinggi, lolos 3/3 saat diulang |
 | Console error aplikasi | 0 di 15 rute × 4 lebar; filter BMKG dihapus dari pengecualian karena endpoint langsung kini berfungsi |
 | Overflow horizontal | 0 px di 1440, 1024, 768, 390 |
 | 54 indikator | 18 Ada · 27 Baru · 9 Pending, 9 panel pending tanpa angka |
@@ -35,6 +35,24 @@ Tanggal: 2026-12-13. Branch `devin/1797152000-control-tower-v4`, ditumpuk di ata
 - Penjelasan panjang di judul halaman dipindah ke ikon ⓘ (tooltip, bisa difokus dengan keyboard).
 - Perbaikan selama QA: tooltip tersembunyi masih ikut menghitung lebar halaman sehingga overflow di 1440/768/390 (diubah ke `display: none` sampai hover/fokus); jam buka di hero terpotong (kolom fakta kini `auto`).
 
+## Fitur end-to-end: Executive Brief & data aktual
+
+**Executive Brief** (`#/brief`, tombol "Brief 1 halaman" di Overview)
+- Satu lembar A4 lanskap (1123×794 px) dari filter aktif: 4 KPI, 3 chart, temuan otomatis, kepercayaan data (Harvey ball + 54 indikator), batasan, sumber.
+- Setiap KPI/chart membawa label kelas data (Observasi, Simulasi, Proksi). Revenue tetap "Revenue tersimulasi · basis harga 2026".
+- `Cetak / PDF` memakai print browser (`@page A4 landscape`, rail/filter disembunyikan); `Unduh PNG` 2× resolusi via `html-to-image`.
+- Uji: filter `z=B` tercetak; PNG valid >50 kB; PDF Chromium tepat 1 halaman; `sim=0` mengosongkan KPI simulasi; tanpa overflow di 390 px.
+
+**Data aktual & akurasi** (Methodology Center → tab "Data aktual & akurasi")
+- CSV `date,visitors` (atau `tanggal;pengunjung`), tanggal ISO atau DD/MM/YYYY, BOM/tanda kutip/pemisah `;` didukung. Baris tidak valid dan tanggal duplikat dilaporkan dengan nomor baris; baris valid tetap dipakai.
+- Data hanya disimpan di `localStorage` browser (`jtp_actual_v1`), tidak dikirim ke server; tombol hapus tersedia.
+- Akurasi terhadap simulasi parameter aktif pada tanggal yang sama: MAPE (hari bernilai 0 dikecualikan), WAPE, bias, RMSE, per bulan, per kategori hari, 10 selisih terbesar (CSV dengan kelas data).
+- Panel harian Attendance berubah menjadi "Pengunjung aktual vs simulasi" hanya untuk periode yang tertutup penuh oleh data unggahan; simulasi tetap tampil putus-putus sebagai pembanding. Overview menambah KPI "Pengunjung aktual (unggahan)".
+- Forecast statistik tetap terkunci sampai ada ≥ 36 bulan data aktual (indikator progres).
+- Data unggahan berkelas Observasi dengan catatan "diunggah pengguna, belum diverifikasi dashboard".
+
+**Publikasi**: meta Open Graph + gambar pratinjau 1200×630 (`public/og.jpg`).
+
 ## Video demo
 
 `demo/jtp1-control-tower-v4-demo.mp4`, 1080p, ±144 detik (`npm run demo` dengan `DEMO_OUT`).
@@ -48,4 +66,5 @@ Tanggal: 2026-12-13. Branch `devin/1797152000-control-tower-v4`, ditumpuk di ata
 - Status sumber live hanya per tab browser; tidak ada pemantauan server-side atau riwayat uptime.
 - Lisensi Esri World Imagery untuk publikasi umum belum terkonfirmasi sepenuhnya (tetap diberi label di Methodology Center).
 - Logo dan peta resmi JTP dipakai atas keputusan pemilik project (studi kasus non-komersial, dengan kredit dan keterangan tidak berafiliasi); izin tertulis tidak ada. Posisi pin di peta ditempatkan manual dan berlabel ilustratif. Foto 4 coaster dan Sky Ride belum ada; wahana itu tidak diberi foto pengganti (lihat `ASSET-REQUIREMENTS.md`).
+- Data aktual unggahan tidak diverifikasi asal-usulnya; akurasi hanya bermakna bila datanya benar-benar data harian JTP1.
 - Bundle JS utama ±970 kB (MapLibre terpisah); belum dipecah per rute.

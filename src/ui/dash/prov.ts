@@ -49,5 +49,12 @@ export const PROV = {
   rainProxy: { title: 'Hujan vs kunjungan (proksi)', cls: 'Proksi', sources: ['S14', 'J3'], indicators: ['T6'], note: 'Cuaca dataset berada di koordinat Paris, bukan lokasi taman.' },
   marketing: { title: 'Voucher & Fast-Track tersimulasi', cls: 'Simulasi', sources: ['J1', 'J2'], indicators: ['M1', 'M2'] },
   sim: { title: 'Simulator Operasional', cls: 'Simulasi', sources: ['S14', 'J1', 'J2'], indicators: ['V11', 'O1', 'O2', 'R8', 'C7', 'O6'] },
+  actual: {
+    title: 'Data aktual unggahan pengguna',
+    cls: 'Observasi',
+    indicators: ['V3'],
+    note: 'Diunggah pengguna dan diproses hanya di browser ini; dashboard tidak memverifikasi sumbernya.',
+  },
+  accuracy: { title: 'Akurasi simulasi vs data aktual', cls: 'Simulasi', indicators: ['V3', 'V5'], note: 'Selisih simulasi parameter aktif terhadap data unggahan pada tanggal yang sama.' },
   bmkg: { title: 'Prakiraan cuaca BMKG Kel. Sisir', cls: 'Prakiraan', sources: ['S13'], indicators: ['O5'], note: 'Prakiraan ke depan, bukan kondisi yang sudah terjadi.' },
 } satisfies Record<string, ProvInfo>;

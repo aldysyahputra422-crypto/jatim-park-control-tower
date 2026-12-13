@@ -34,6 +34,7 @@ import { LIVE_SOURCES } from '../../live/registry';
 import { STATUS_HELP, STATUS_LABEL, type FreshStatus } from '../../live/freshness';
 import { StatusPill, AccessMark } from '../dash/viz';
 import { ageLabel } from '../../live/freshness';
+import { ActualTab } from './Aktual';
 
 function MonitoringTab() {
   const statuses: FreshStatus[] = ['Live', 'Delayed', 'Stale', 'Partial', 'Simulated', 'Unavailable'];
@@ -95,6 +96,7 @@ function MonitoringTab() {
 
 const TABS = [
   { id: 'monitoring', label: 'Monitoring sumber' },
+  { id: 'aktual', label: 'Data aktual & akurasi' },
   { id: 'parameter', label: 'Parameter & riwayat' },
   { id: 'validasi', label: 'Validasi' },
   { id: 'sumber', label: 'Sumber' },
@@ -353,6 +355,7 @@ export function MetodologiPage() {
         ))}
       </nav>
       {tab === 'monitoring' && <MonitoringTab />}
+      {tab === 'aktual' && <ActualTab />}
       {tab === 'parameter' && <ParamsTab />}
       {tab === 'validasi' && <ValidationTab />}
       {tab === 'sumber' && (

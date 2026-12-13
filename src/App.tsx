@@ -12,8 +12,9 @@ import { WahanaPage } from './ui/pages/Wahana';
 import { AntreanPage } from './ui/pages/Antrean';
 import { CuacaPage } from './ui/pages/Cuaca';
 import { KeuanganPage } from './ui/pages/Keuangan';
+import { BriefPage } from './ui/pages/Brief';
 
-const ANALYTIC = new Set(['ringkasan', 'pengunjung', 'wahana', 'revenue', 'keuangan', 'antrean', 'operasional', 'musim']);
+const ANALYTIC = new Set(['ringkasan', 'brief', 'pengunjung', 'wahana', 'revenue', 'keuangan', 'antrean', 'operasional', 'musim']);
 
 function Layout() {
   const { route } = useAnalytics();
@@ -24,6 +25,7 @@ function Layout() {
       <div className="shell-main">
         {ANALYTIC.has(p) && <FilterBar />}
         {p === 'ringkasan' && <RingkasanPage />}
+        {p === 'brief' && <BriefPage />}
         {p === 'pengunjung' && <PengunjungPage />}
         {p === 'wahana' && <WahanaPage />}
         {p === 'revenue' && <RevenuePage />}

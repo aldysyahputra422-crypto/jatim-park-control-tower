@@ -16,6 +16,7 @@ import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
+import { useActuals } from '../../analytics/actualStore';
 
 type Gran = 'harian' | 'mingguan' | 'bulanan';
 
@@ -24,28 +25,39 @@ function weekOf(date: string) {
 }
 
 /** Aggregates the active-parameter series and the Datar–Tajam band over the same filtered dates. */
-function series(days: SimDay[], presetYears: Record<'datar' | 'moderat' | 'tajam', SimDay[]>, gran: Gran) {
+function series(days: SimDay[], presetYears: Record<'datar' | 'moderat' | 'tajam', SimDay[]>, gran: Gran, actual: Map<string, number>) {
   const keyOf = (d: SimDay) => (gran === 'harian' ? d.date : gran === 'mingguan' ? `M${String(weekOf(d.date)).padStart(2, '0')}` : MONTHS[d.month - 1]);
   const idx = new Map(presetYears.datar.map((d, i) => [d.date, i]));
-  const rows = new Map<string, { key: string; v: number; datar: number; tajam: number; moderat: number }>();
+  const rows = new Map<string, { key: string; v: number; datar: number; tajam: number; moderat: number; act: number; actDays: number; days: number }>();
   for (const d of days) {
     const k = keyOf(d);
     const i = idx.get(d.date)!;
-    const r = rows.get(k) ?? { key: k, v: 0, datar: 0, tajam: 0, moderat: 0 };
+    const r = rows.get(k) ?? { key: k, v: 0, datar: 0, tajam: 0, moderat: 0, act: 0, actDays: 0, days: 0 };
     r.v += d.visitors;
+    r.days++;
+    const a = actual.get(d.date);
+    if (a !== undefined) (r.act += a), r.actDays++;
     r.datar += presetYears.datar[i].visitors;
     r.moderat += presetYears.moderat[i].visitors;
     r.tajam += presetYears.tajam[i].visitors;
     rows.set(k, r);
   }
-  return [...rows.values()].map((r) => ({ ...r, band: [Math.min(r.datar, r.tajam, r.moderat), Math.max(r.datar, r.tajam, r.moderat)] as [number, number] }));
+  // Actuals are drawn only for buckets the upload covers completely, so partial months are never under-counted.
+  return [...rows.values()].map((r) => ({
+    ...r,
+    a: r.actDays === r.days && r.days > 0 ? r.act : undefined,
+    band: [Math.min(r.datar, r.tajam, r.moderat), Math.max(r.datar, r.tajam, r.moderat)] as [number, number],
+  }));
 }
 
 export function PengunjungPage() {
   const { days, presetYears, dailyOk, filters: f, proj, rev, query } = useAnalytics();
   const { scenario, dispatch } = useStore();
   const [gran, setGran] = useState<Gran>('bulanan');
-  const data = useMemo(() => series(days, presetYears, gran), [days, presetYears, gran]);
+  const actuals = useActuals();
+  const actualMap = useMemo(() => new Map((actuals?.rows ?? []).map((r) => [r.date, r.visitors])), [actuals]);
+  const data = useMemo(() => series(days, presetYears, gran, actualMap), [days, presetYears, gran, actualMap]);
+  const hasActual = data.some((r) => r.a !== undefined);
   const segments = useMemo(
     () =>
       MONTHS.map((label, i) => {
@@ -151,9 +163,10 @@ export function PengunjungPage() {
         ) : (
           <>
             <Panel
-              title="Pengunjung tersimulasi"
+              title={hasActual ? 'Pengunjung aktual vs simulasi' : 'Pengunjung tersimulasi'}
               ind={['V3']}
-              prov={PROV.daily}
+              prov={hasActual ? [PROV.actual, PROV.daily] : PROV.daily}
+              testId="visitors-daily"
               uses={DAILY_DIMS}
               span={4}
               actions={
@@ -177,12 +190,14 @@ export function PengunjungPage() {
                   <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
                   <Tooltip {...tooltipStyle} formatter={(v, name) => [Array.isArray(v) ? `${n0(Number(v[0]))}–${n0(Number(v[1]))}` : n0(Number(v)), String(name)]} />
                   <Area dataKey="band" name="Rentang Datar–Tajam" fill={BAND} stroke="none" fillOpacity={0.6} isAnimationActive={false} />
-                  <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
+                  <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} strokeDasharray={hasActual ? '5 4' : undefined} dot={data.length < 3} isAnimationActive={false} />
+                  {hasActual && <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian'} connectNulls={false} isAnimationActive={false} />}
                 </ComposedChart>
               </ChartBox>
               <Legend2
                 items={[
-                  { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif' },
+                  ...(hasActual ? [{ color: CLASS_COLOR.Observasi, label: 'Observasi · data unggahan' }] : []),
+                  { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif', dashed: hasActual },
                   { color: BAND, label: 'Rentang preset Datar–Tajam', band: true },
                 ]}
               />

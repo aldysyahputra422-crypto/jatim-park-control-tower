@@ -18,7 +18,13 @@ import { useLiveRegistry } from '../../live/useLive';
 import type { FreshStatus } from '../../live/freshness';
 
 const NAV: { group: string; items: { page: Page; label: string }[] }[] = [
-  { group: 'Overview', items: [{ page: 'ringkasan', label: 'Executive Overview' }] },
+  {
+    group: 'Overview',
+    items: [
+      { page: 'ringkasan', label: 'Executive Overview' },
+      { page: 'brief', label: 'Executive Brief' },
+    ],
+  },
   {
     group: 'Commercial',
     items: [
@@ -49,6 +55,7 @@ const NAV: { group: string; items: { page: Page; label: string }[] }[] = [
 
 export const PAGE_TITLE: Record<Page, { title: string; crumb: string; sub: string }> = {
   ringkasan: { crumb: 'Overview', title: 'Executive Overview', sub: 'Observasi tahunan JTP1, kondisi eksternal live, dan analisis simulasi 2023 dalam satu layar' },
+  brief: { crumb: 'Overview', title: 'Executive Brief', sub: 'Ringkasan satu halaman dari filter aktif. Cetak ke PDF (A4 lanskap) atau unduh PNG; kelas data dan sumber ikut tercetak.' },
   revenue: { crumb: 'Commercial', title: 'Revenue Intelligence', sub: 'Harga 2026 (observasi) · revenue tersimulasi basis harga 2026, bukan laporan historis' },
   keuangan: { crumb: 'Commercial', title: 'Financial Analytics', sub: 'Komposisi, sensitivitas, dan varians skenario revenue tersimulasi · basis harga 2026' },
   pengunjung: { crumb: 'Guests & Park', title: 'Attendance & Visitor Analytics', sub: 'Observasi 2018–2023 · distribusi harian 2023 tersimulasi · proyeksi skenario' },

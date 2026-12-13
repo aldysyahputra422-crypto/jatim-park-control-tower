@@ -24,6 +24,9 @@ import { PARK_PHOTO } from '../../data/officialMap';
 import { RIDES } from '../../data/park';
 import { useStore } from '../../state/store';
 import { slotLabel } from '../../engine/clock';
+import { useActuals } from '../../analytics/actualStore';
+import { compareToSim } from '../../analytics/actuals';
+import { Icon } from '../dash/icons';
 
 const V2019 = ANNUAL_VISITORS.find((o) => o.year === 2019)!.visitors;
 
@@ -43,10 +46,19 @@ export function RingkasanPage() {
   const bestCat = cats.sort((a, b) => b.v - a.v)[0];
   const counts = { ada: 0, baru: 0, pending: 0 };
   INDICATORS.forEach((i) => counts[i.status]++);
+  const actuals = useActuals();
+  const acc = actuals ? compareToSim(actuals.rows, days) : null;
 
   return (
     <main className="page">
-      <PageHead page="ringkasan" />
+      <PageHead
+        page="ringkasan"
+        right={
+          <a className="btn-icon" href={href('brief', query)} data-testid="open-brief">
+            <Icon name="print" size={15} /> Brief 1 halaman
+          </a>
+        }
+      />
       <ParkHero />
       <TodayBlock />
       <Block kind="obs" title="Kunjungan tahunan Jatim Park 1" hint="Satu-satunya observasi pengunjung JTP1: total tahunan BPS yang dikutip jurnal (S01).">
@@ -138,6 +150,17 @@ export function RingkasanPage() {
               <Kpi ind="V3" label="Rata-rata per hari" value={n0(days.length ? total / days.length : 0)} sub="tersimulasi" cls="Simulasi" prov={PROV.daily} />
               <Kpi ind="R2" label="Revenue tersimulasi" value={rpM(revSum.total)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} testId="kpi-sim-revenue" />
               <Kpi ind="R5" label="Per-capita tersimulasi" value={rpM(revSum.perCapita)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} />
+              {acc && (
+                <Kpi
+                  ind="V3"
+                  label="Pengunjung aktual (unggahan)"
+                  value={n0(acc.actualTotal)}
+                  sub={`${acc.n} hari cocok · WAPE ${pct1(acc.wape)}`}
+                  cls="Observasi"
+                  prov={PROV.actual}
+                  testId="kpi-actual"
+                />
+              )}
               <Kpi ind="A2" label="Rider share teratas" value={top ? pct1(top.riderShare) : '–'} sub={top ? `${top.ride.name} · proksi` : 'Tidak ada wahana'} cls="Simulasi" prov={PROV.riderShare} />
             </div>
             <Panel title="Pengunjung tersimulasi per bulan" ind={['V3']} prov={PROV.daily} uses={DAILY_DIMS} span={3} note="Klik batang bulan untuk cross-filter seluruh halaman.">
