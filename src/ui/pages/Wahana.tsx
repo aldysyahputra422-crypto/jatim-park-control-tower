@@ -7,7 +7,7 @@ import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1 } from '../dash/format';
 import { Block, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID, ZONE_COLOR } from '../dash/palette';
+import { AXIS, CLASS_COLOR, GRID, SIM_DIM, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
@@ -110,7 +110,7 @@ export function WahanaPage() {
                     <CartesianGrid stroke={GRID} vertical={false} />
                     <XAxis dataKey="t" {...AXIS} minTickGap={20} />
                     <YAxis {...AXIS} width={40} unit=" m" />
-                    <ReferenceLine y={YELLOW_MAX} stroke="#ef4444" strokeDasharray="4 4" />
+                    <ReferenceLine y={YELLOW_MAX} stroke="#ff4d4f" strokeDasharray="4 4" />
                     <Tooltip {...tooltipStyle} formatter={(v) => [v == null ? 'Tutup' : `${v} mnt`, 'Antrean tersimulasi']} />
                     <Line dataKey="wait" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
@@ -145,7 +145,7 @@ export function WahanaPage() {
                   <Tooltip {...tooltipStyle} formatter={(v) => [`${n1(Number(v))}%`, 'Rider share tersimulasi']} />
                   <Bar dataKey="v" radius={[0, 4, 4, 0]} isAnimationActive={false} cursor="pointer" onClick={(_, i) => pick(sorted[i].ride.id)}>
                     {sorted.map((s) => (
-                      <Cell key={s.ride.id} fill={f.ride === 'all' || f.ride === s.ride.id ? CLASS_COLOR.Simulasi : '#c7d3fb'} />
+                      <Cell key={s.ride.id} fill={f.ride === 'all' || f.ride === s.ride.id ? CLASS_COLOR.Simulasi : SIM_DIM} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -160,11 +160,11 @@ export function WahanaPage() {
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} tickFormatter={(v: string) => v.split(' ')[0]} />
                   <YAxis {...AXIS} width={36} unit="m" />
-                  <ReferenceLine y={YELLOW_MAX} stroke="#ef4444" strokeDasharray="4 4" />
+                  <ReferenceLine y={YELLOW_MAX} stroke="#ff4d4f" strokeDasharray="4 4" />
                   <Tooltip {...tooltipStyle} formatter={(v, n) => [`${v} mnt`, String(n)]} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="avg" name="Rata-rata (proksi)" fill={CLASS_COLOR.Proksi} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="p90" name="P90 (proksi)" fill="#c4b5fd" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="p90" name="P90 (proksi)" fill="#5b3f8f" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ChartBox>
             </Panel>
@@ -221,7 +221,7 @@ export function WahanaPage() {
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} />
                   <YAxis {...AXIS} width={34} unit="%" />
                   <Tooltip {...tooltipStyle} formatter={(v) => [`${v}%`, 'Downtime (proksi)']} />
-                  <Bar dataKey="v" fill="#a78bfa" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="v" fill="#b57cff" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ChartBox>
             </Panel>

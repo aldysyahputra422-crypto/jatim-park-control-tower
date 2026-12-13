@@ -8,11 +8,17 @@ import { TICKETS } from '../../data/park';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { n0, n1, pct1, pctSigned, rpM } from '../dash/format';
 import { Block, DAILY_DIMS, Empty, Kpi, Panel } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID } from '../dash/palette';
+import { AXIS, CLASS_COLOR, DIM, GRID, SIM_DIM } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
+import { Alerts, Ring } from '../dash/viz';
+import { SOURCES } from '../../analytics/sources';
+import { HolidayList, PROV_HOL, PROV_WX, WeatherNow, useWeather } from '../live/weatherWidgets';
+import { useExternalAlerts } from './Cuaca';
+import { StatusPill } from '../dash/viz';
+import { UI } from '../dash/palette';
 
 const V2019 = ANNUAL_VISITORS.find((o) => o.year === 2019)!.visitors;
 
@@ -36,6 +42,7 @@ export function RingkasanPage() {
   return (
     <main className="page">
       <PageHead page="ringkasan" />
+      <TodayBlock />
       <Block kind="obs" title="Kunjungan tahunan Jatim Park 1" hint="Satu-satunya observasi pengunjung JTP1: total tahunan BPS yang dikutip jurnal (S01).">
         <div className="kpis span-4">
           <Kpi
@@ -65,7 +72,7 @@ export function RingkasanPage() {
           <ChartBox height={250} label="Garis pengunjung tahunan Jatim Park 1 2018 sampai 2023">
             <LineChart data={ANNUAL_VISITORS} margin={{ top: 16, right: 16, bottom: 0, left: 0 }} onClick={(s) => s?.activeLabel && setFilters({ yearFrom: Number(s.activeLabel), yearTo: Number(s.activeLabel) })}>
               <CartesianGrid stroke={GRID} vertical={false} />
-              <ReferenceArea x1={2020} x2={2021} fill="#f5f6f3" label={{ value: 'COVID-19', position: 'insideTop', fontSize: 11, fill: '#7b847c' }} />
+              <ReferenceArea x1={2020} x2={2021} fill="rgba(255,77,79,0.06)" label={{ value: 'COVID-19', position: 'insideTop', fontSize: 11, fill: '#85858d' }} />
               <XAxis dataKey="year" {...AXIS} />
               <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
               <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Pengunjung (observasi)']} />
@@ -77,7 +84,7 @@ export function RingkasanPage() {
                 dot={(p: { cx?: number; cy?: number; payload?: { year: number; reconstructed?: boolean } }) => {
                   const inRange = p.payload && p.payload.year >= f.yearFrom && p.payload.year <= f.yearTo;
                   return (
-                    <circle key={p.payload?.year} cx={p.cx} cy={p.cy} r={inRange ? 5 : 3.5} fill={p.payload?.reconstructed ? '#fff' : inRange ? CLASS_COLOR.Observasi : '#c9cec7'} stroke={CLASS_COLOR.Observasi} strokeWidth={2} />
+                    <circle key={p.payload?.year} cx={p.cx} cy={p.cy} r={inRange ? 5 : 3.5} fill={p.payload?.reconstructed ? '#151518' : inRange ? CLASS_COLOR.Observasi : DIM} stroke={CLASS_COLOR.Observasi} strokeWidth={2} />
                   );
                 }}
               />
@@ -136,7 +143,7 @@ export function RingkasanPage() {
                   <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Pengunjung tersimulasi']} />
                   <Bar dataKey="visitors" radius={[4, 4, 0, 0]} isAnimationActive={false} cursor="pointer" onClick={(_, i) => setFilters({ month: f.month === i + 1 ? null : i + 1 })}>
                     {months.map((m) => (
-                      <Cell key={m.month} fill={f.month === null || f.month === m.month ? CLASS_COLOR.Simulasi : '#c7d3fb'} />
+                      <Cell key={m.month} fill={f.month === null || f.month === m.month ? CLASS_COLOR.Simulasi : SIM_DIM} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -166,5 +173,39 @@ export function RingkasanPage() {
         )}
       </Block>
     </main>
+  );
+}
+
+function TodayBlock() {
+  const w = useWeather();
+  const alerts = useExternalAlerts();
+  const { query } = useAnalytics();
+  const access = { ok: 0, part: 0, no: 0 };
+  SOURCES.forEach((s) => (s.access === 'Terverifikasi' ? access.ok++ : s.access === 'Sebagian' ? access.part++ : access.no++));
+  return (
+    <Block kind="live" title="Kondisi hari ini" hint="Prakiraan live dan kalender resmi untuk keputusan operasional. Tidak ada data operasional aktual JTP1 di sini.">
+      <Panel title="Cuaca Kota Batu" ind={['O5']} prov={PROV_WX} uses={[]} className="wx" testId="today-weather" actions={<StatusPill status={w.status} testId="today-wx-status" />}>
+        <WeatherNow days={false} />
+      </Panel>
+      <Panel title="Perlu perhatian" ind={['O5', 'T3']} prov={[PROV_WX, PROV_HOL]} uses={[]} span={2} testId="today-alerts" note={<a className="link" href={href('cuaca', query)}>Buka Weather & External Conditions</a>}>
+        <Alerts items={alerts.slice(0, 3)} />
+      </Panel>
+      <Panel title="Keandalan sumber" ind={['O7']} prov={{ title: 'Registri sumber', cls: 'Observasi', note: 'Status akses tiap sumber yang dipakai dashboard.' }} uses={[]} testId="today-sources" note={<a className="link" href={href('metodologi', query, 'monitoring')}>Monitoring</a>}>
+        <Ring
+          size={118}
+          stroke={12}
+          center={`${access.ok}/${SOURCES.length}`}
+          sub="terverifikasi"
+          slices={[
+            { label: 'Terverifikasi', value: access.ok, color: UI.green },
+            { label: 'Sebagian', value: access.part, color: UI.amber },
+            { label: 'Belum', value: access.no, color: UI.red },
+          ]}
+        />
+      </Panel>
+      <Panel title="Libur resmi mendatang" ind={['T3']} prov={PROV_HOL} uses={[]} span={4} className="hol-wide" testId="today-holidays">
+        <HolidayList n={4} />
+      </Panel>
+    </Block>
   );
 }

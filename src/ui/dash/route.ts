@@ -1,7 +1,7 @@
 import { DAY_TAGS, DEFAULT_FILTERS, type DayTag, type Filters } from '../../analytics/filters';
 import { RIDES, TICKETS, type TicketId, type ZoneId } from '../../data/park';
 
-export type Page = 'ringkasan' | 'pengunjung' | 'wahana' | 'revenue' | 'operasional' | 'musim' | 'simulator' | 'portal' | 'metodologi';
+export type Page = 'ringkasan' | 'revenue' | 'keuangan' | 'pengunjung' | 'musim' | 'wahana' | 'antrean' | 'operasional' | 'cuaca' | 'simulator' | 'portal' | 'metodologi';
 
 export interface Route {
   page: Page;
@@ -10,8 +10,8 @@ export interface Route {
   query: string;
 }
 
-const ALIASES: Record<string, Page> = { live: 'simulator', settings: 'metodologi' };
-const PAGES: Page[] = ['ringkasan', 'pengunjung', 'wahana', 'revenue', 'operasional', 'musim', 'simulator', 'portal', 'metodologi'];
+const ALIASES: Record<string, Page> = { live: 'simulator', settings: 'metodologi', overview: 'ringkasan', finance: 'keuangan', queue: 'antrean', weather: 'cuaca', monitoring: 'metodologi' };
+export const PAGES: Page[] = ['ringkasan', 'revenue', 'keuangan', 'pengunjung', 'musim', 'wahana', 'antrean', 'operasional', 'cuaca', 'simulator', 'portal', 'metodologi'];
 
 export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');

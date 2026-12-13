@@ -12,8 +12,10 @@ export function ChartBox({ height = 240, children, label }: { height?: number; c
 }
 
 export const tooltipStyle = {
-  contentStyle: { borderRadius: 10, border: '1px solid #e4e7e1', boxShadow: '0 8px 24px rgba(16,24,16,.08)', fontSize: 12 },
-  labelStyle: { fontWeight: 650, color: '#131613' },
+  contentStyle: { borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: 'rgba(28,28,32,.96)', boxShadow: '0 12px 32px rgba(0,0,0,.45)', fontSize: 12, color: '#f4f4f5' },
+  labelStyle: { fontWeight: 650, color: '#f4f4f5' },
+  itemStyle: { color: '#d4d4d8' },
+  cursor: { fill: 'rgba(255,255,255,0.04)' },
 } as const;
 
 export function Legend2({ items }: { items: { color: string; label: string; dashed?: boolean; band?: boolean; hollow?: boolean }[] }) {

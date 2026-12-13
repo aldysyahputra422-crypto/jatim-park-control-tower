@@ -9,6 +9,17 @@ import { Icon } from './icons';
 import { CLASS_COLOR } from './palette';
 import { useStore } from '../../state/store';
 import { useAnalytics, useDrawer, type ProvInfo } from './state';
+import { Badge } from './viz';
+
+export const CLASS_ICON: Record<DataClass, string> = {
+  Observasi: 'data',
+  'Konteks termodelkan': 'layers',
+  Prakiraan: 'forecast',
+  Proksi: 'proxy',
+  Asumsi: 'scale',
+  Simulasi: 'sim',
+  Pending: 'lock',
+};
 
 export function ProvChip({ info, compact }: { info: ProvInfo; compact?: boolean }) {
   const { open } = useDrawer();
@@ -124,7 +135,7 @@ export function Panel({
   );
 }
 
-export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | 'pending'; title: string; hint?: string; children: ReactNode }) {
+export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | 'pending' | 'live'; title: string; hint?: string; children: ReactNode }) {
   const { filters } = useAnalytics();
   if (kind === 'sim' && !filters.showSim) {
     return (
@@ -136,7 +147,7 @@ export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | '
   return (
     <section className={`block block-${kind}`} data-testid={`block-${kind}`}>
       <header className="block-head">
-        <span className={`block-tag block-tag-${kind}`}>{kind === 'obs' ? 'Observasi' : kind === 'sim' ? 'Analisis simulasi' : 'Pending data'}</span>
+        <span className={`block-tag block-tag-${kind}`}>{kind === 'obs' ? 'Observasi' : kind === 'sim' ? 'Analisis simulasi' : kind === 'live' ? 'Live · prakiraan & kalender' : 'Pending data'}</span>
         <h2>{title}</h2>
         {hint && <p>{hint}</p>}
       </header>
@@ -154,7 +165,11 @@ export function Kpi({
   testId,
   ind,
   prov,
+  icon,
+  accent,
 }: {
+  icon?: string;
+  accent?: boolean;
   label: string;
   value: ReactNode;
   sub?: ReactNode;
@@ -165,9 +180,12 @@ export function Kpi({
   prov: ProvInfo;
 }) {
   return (
-    <div className="kpi" data-testid={testId} data-cls={cls}>
+    <div className={`kpi${accent ? ' accent' : ''}`} data-testid={testId} data-cls={cls}>
       <div className="kpi-top">
-        <span className="kpi-label">{label}</span>
+        <Badge icon={icon ?? CLASS_ICON[cls]} cls={cls} />
+        <div>
+          <span className="kpi-label">{label}</span>
+        </div>
         <IndChips ids={[ind]} />
       </div>
       <div className="kpi-value num">{value}</div>

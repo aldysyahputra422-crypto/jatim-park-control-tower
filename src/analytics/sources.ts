@@ -1,6 +1,7 @@
 import type { DataClass, Grade } from './classes';
 
 export const ACCESS_DATE = '2026-12-10';
+export const LIVE_ACCESS_DATE = '2026-12-13';
 
 export interface SourceEntry {
   id: string;
@@ -174,10 +175,11 @@ export const SOURCES: SourceEntry[] = [
     publisher: 'BMKG',
     published: 'live',
     cls: 'Prakiraan',
-    usedFor: 'Kartu cuaca Simulator Operasional',
-    url: 'https://data.bmkg.go.id/prakiraan-cuaca/',
-    access: 'Sebagian',
-    accessNote: 'API terakses 2026-12-10 (HTTP 200). Pada 2026-12-13 endpoint publik mengalihkan (301) ke halaman HTML www.bmkg.go.id, sehingga browser gagal memuat JSON; kartu cuaca jatuh ke skenario simulasi berlabel.',
+    usedFor: 'Kondisi kini dan slot 3 jam di Ringkasan, Cuaca, dan Simulator',
+    url: 'https://www.bmkg.go.id/publik/cuaca/35.79.01.1004',
+    note: 'Wajib mencantumkan BMKG sebagai sumber. Batas 60 permintaan/menit/IP.',
+    access: 'Terverifikasi',
+    accessNote: 'Endpoint lama api.bmkg.go.id mengalihkan (301) tanpa CORS sejak 2026-12-13. Endpoint langsung www.bmkg.go.id/publik/cuaca/35.79.01.1004 diuji 2026-12-13: HTTP 200 JSON, Access-Control-Allow-Origin *, skema sama.',
   },
   {
     id: 'S14',
@@ -290,6 +292,54 @@ export const SOURCES: SourceEntry[] = [
     note: 'Atribusi resmi: Esri, Vantor, Earthstar Geographics, and the GIS User Community. Lisensi: Esri Master License Agreement.',
     access: 'Sebagian',
     accessNote: 'Atribusi dan lisensi dibaca dari metadata layanan 2026-12-10. Kesesuaian pemakaian di luar aplikasi ArcGIS untuk publikasi publik belum dikonfirmasi ke Esri.',
+  },
+  {
+    id: 'S17',
+    title: 'SKB 3 Menteri: Hari Libur Nasional dan Cuti Bersama 2026 (No. 1497/2025, 2/2025, 5/2025)',
+    publisher: 'Kemenko PMK',
+    published: '2025-09-19',
+    cls: 'Observasi',
+    grade: 'A',
+    usedFor: 'Kalender libur ke depan (17 libur nasional, 8 cuti bersama)',
+    url: 'https://www.kemenkopmk.go.id/pemerintah-tetapkan-17-hari-libur-nasional-dan-8-hari-cuti-bersama-tahun-2026',
+    access: 'Terverifikasi',
+    accessNote: 'Rilis dan PDF SKB dibaca 2026-12-13. API libur pihak ketiga yang diuji tidak akurat untuk 2026, jadi tabel dibundel statis.',
+  },
+  {
+    id: 'S18',
+    title: 'SKB 3 Menteri: Hari Libur Nasional dan Cuti Bersama 2027 (No. 1205/2026, 3/2026, 2/2026)',
+    publisher: 'Kemenko PMK',
+    published: '2026-09-16',
+    cls: 'Observasi',
+    grade: 'A',
+    usedFor: 'Kalender libur ke depan (18 libur nasional, 8 cuti bersama)',
+    url: 'https://kemenkopmk.go.id/pemerintah-tetapkan-18-hari-libur-nasional-dan-8-cuti-bersama-tahun-2027',
+    access: 'Terverifikasi',
+    accessNote: 'Daftar tanggal dibaca langsung dari rilis resmi 2026-12-13.',
+  },
+  {
+    id: 'S19',
+    title: 'Weather Forecast API, −7,8847 / 112,5241, elevasi 958 m',
+    publisher: 'Open-Meteo',
+    published: 'live',
+    cls: 'Prakiraan',
+    usedFor: 'Prakiraan 7 hari, peluang hujan per jam operasional, indeks UV',
+    url: 'https://open-meteo.com/en/docs',
+    note: 'CC BY 4.0; tier gratis untuk pemakaian non-komersial. Pemakaian komersial memerlukan paket berbayar.',
+    access: 'Terverifikasi',
+    accessNote: 'Diuji 2026-12-13: HTTP 200 JSON, CORS terbuka, tanpa API key.',
+  },
+  {
+    id: 'S20',
+    title: 'Air Quality API (Copernicus CAMS), −7,8847 / 112,5241',
+    publisher: 'Open-Meteo · Copernicus',
+    published: 'live',
+    cls: 'Prakiraan',
+    usedFor: 'Indeks kualitas udara (US AQI) dan PM2.5 termodelkan',
+    url: 'https://open-meteo.com/en/docs/air-quality-api',
+    note: 'Grid model ±40 km, bukan sensor di lokasi. CC BY 4.0, non-komersial.',
+    access: 'Terverifikasi',
+    accessNote: 'Diuji 2026-12-13: HTTP 200 JSON, CORS terbuka.',
   },
 ];
 

@@ -9,14 +9,17 @@ import { RevenuePage } from './ui/pages/Revenue';
 import { RingkasanPage } from './ui/pages/Ringkasan';
 import { SimulatorPage } from './ui/pages/Simulator';
 import { WahanaPage } from './ui/pages/Wahana';
+import { AntreanPage } from './ui/pages/Antrean';
+import { CuacaPage } from './ui/pages/Cuaca';
+import { KeuanganPage } from './ui/pages/Keuangan';
 
-const ANALYTIC = new Set(['ringkasan', 'pengunjung', 'wahana', 'revenue', 'operasional', 'musim']);
+const ANALYTIC = new Set(['ringkasan', 'pengunjung', 'wahana', 'revenue', 'keuangan', 'antrean', 'operasional', 'musim']);
 
 function Layout() {
   const { route } = useAnalytics();
   const p = route.page;
   return (
-    <div className={`app app-light shell page-${p}`}>
+    <div className={`app shell page-${p}`}>
       <Rail page={p} />
       <div className="shell-main">
         {ANALYTIC.has(p) && <FilterBar />}
@@ -26,6 +29,9 @@ function Layout() {
         {p === 'revenue' && <RevenuePage />}
         {p === 'operasional' && <OperasionalPage />}
         {p === 'musim' && <MusimPage />}
+        {p === 'keuangan' && <KeuanganPage />}
+        {p === 'antrean' && <AntreanPage />}
+        {p === 'cuaca' && <CuacaPage />}
         {p === 'simulator' && <SimulatorPage />}
         {p === 'portal' && <PortalPage ticket={route.ticket ?? 'JTP1-0412'} />}
         {p === 'metodologi' && <MetodologiPage />}

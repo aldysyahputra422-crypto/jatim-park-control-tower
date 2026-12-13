@@ -1,28 +1,50 @@
 import type { DataClass } from '../../analytics/classes';
 
-/** One colour per data class; observation is ink, everything modelled is lighter or dashed. */
+/** One colour per data class, tuned for the near-black canvas (docs/COLOR-SEMANTICS.md). */
 export const CLASS_COLOR: Record<DataClass, string> = {
-  Observasi: '#1d2621',
-  'Konteks termodelkan': '#0e9384',
-  Prakiraan: '#2b8a9e',
-  Proksi: '#7c5cd6',
-  Asumsi: '#b7791f',
-  Simulasi: '#3b6df6',
-  Pending: '#9aa19b',
+  Observasi: '#f4f4f5',
+  'Konteks termodelkan': '#2ec4b6',
+  Prakiraan: '#5ac8fa',
+  Proksi: '#b57cff',
+  Asumsi: '#d6a54a',
+  Simulasi: '#7c8cff',
+  Pending: '#5c5c64',
 };
 
-export const SERIES = ['#3b6df6', '#f59e0b', '#7c5cd6', '#16a34a', '#ef4444', '#0e9384', '#db2777'];
-export const PRESET_COLOR = { datar: '#94a3b8', moderat: '#3b6df6', tajam: '#1e3a8a' } as const;
+/** Product identity and semantic status colours (mirror of tokens.css). */
+export const UI = {
+  orange: '#ff6b1a',
+  orange2: '#ff8a45',
+  green: '#32d27a',
+  red: '#ff4d4f',
+  amber: '#ffb224',
+  blue: '#4da3ff',
+  purple: '#b57cff',
+  gray: '#8e8e96',
+  muted: '#3a3a40',
+  faint: '#26262b',
+  surface: '#151518',
+  text: '#f4f4f5',
+  text3: '#85858d',
+} as const;
+
+export const SERIES = ['#ff6b1a', '#4da3ff', '#b57cff', '#32d27a', '#ffb224', '#2ec4b6', '#ff4d4f'];
+export const PRESET_COLOR = { datar: '#5c5c64', moderat: '#7c8cff', tajam: '#c3c9ff' } as const;
 export const CATEGORY_COLOR: Record<string, string> = {
-  biasa: '#eef1ec',
-  ramadan: '#c7d7fe',
-  sekolah: '#fde68a',
-  nasional: '#fca5a5',
-  cuti: '#fdba74',
-  nataru: '#a78bfa',
-  lebaran: '#34d399',
+  biasa: '#26262b',
+  ramadan: '#4f6bd8',
+  sekolah: '#d6a54a',
+  nasional: '#e5484d',
+  cuti: '#ff8a45',
+  nataru: '#a77cff',
+  lebaran: '#2fbf71',
 };
-export const ZONE_COLOR: Record<string, string> = { A: '#3b6df6', B: '#0e9384', C: '#f59e0b', D: '#7c5cd6' };
+export const ZONE_COLOR: Record<string, string> = { A: '#ff6b1a', B: '#4da3ff', C: '#2ec4b6', D: '#b57cff' };
 
-export const AXIS = { fontSize: 11, tickLine: false, axisLine: false, stroke: '#7b847c' } as const;
-export const GRID = '#edf0ea';
+/** De-emphasised fill for unselected marks after a cross-filter. */
+export const DIM = '#2e2e34';
+export const SIM_DIM = '#33365a';
+export const BAND = 'rgba(124, 140, 255, 0.18)';
+
+export const AXIS = { fontSize: 11, tickLine: false, axisLine: false, stroke: '#6b6b73' } as const;
+export const GRID = 'rgba(255,255,255,0.06)';

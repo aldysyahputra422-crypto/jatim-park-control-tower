@@ -11,7 +11,7 @@ import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pctSigned } from '../dash/format';
 import { Icon } from '../dash/icons';
 import { Block, DAILY_DIMS, DataTable, Empty, Panel, Pending, Seg } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
+import { AXIS, BAND, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
@@ -107,8 +107,8 @@ export function PengunjungPage() {
               <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
               <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
               <Line dataKey="observed" name="Observasi" stroke={CLASS_COLOR.Observasi} strokeWidth={2.5} isAnimationActive={false} dot={{ r: 3 }} connectNulls={false} />
-              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#ef4444" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
-              {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#94a3b8" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#ff4d4f" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#8e8e96" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
               {f.showSim && <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
             </LineChart>
           </ChartBox>
@@ -117,8 +117,8 @@ export function PengunjungPage() {
               { color: CLASS_COLOR.Observasi, label: 'Observasi' },
               ...(f.showSim
                 ? [
-                    { color: '#ef4444', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
-                    { color: '#94a3b8', label: 'Datar', dashed: true },
+                    { color: '#ff4d4f', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
+                    { color: '#8e8e96', label: 'Datar', dashed: true },
                     { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
                   ]
                 : []),
@@ -176,14 +176,14 @@ export function PengunjungPage() {
                   <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
                   <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
                   <Tooltip {...tooltipStyle} formatter={(v, name) => [Array.isArray(v) ? `${n0(Number(v[0]))}–${n0(Number(v[1]))}` : n0(Number(v)), String(name)]} />
-                  <Area dataKey="band" name="Rentang Datar–Tajam" fill="#c7d3fb" stroke="none" fillOpacity={0.6} isAnimationActive={false} />
+                  <Area dataKey="band" name="Rentang Datar–Tajam" fill={BAND} stroke="none" fillOpacity={0.6} isAnimationActive={false} />
                   <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
                 </ComposedChart>
               </ChartBox>
               <Legend2
                 items={[
                   { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif' },
-                  { color: '#c7d3fb', label: 'Rentang preset Datar–Tajam', band: true },
+                  { color: BAND, label: 'Rentang preset Datar–Tajam', band: true },
                 ]}
               />
             </Panel>

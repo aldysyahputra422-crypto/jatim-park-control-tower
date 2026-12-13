@@ -87,7 +87,7 @@ export function OperasionalPage() {
               <YAxis {...AXIS} width={40} />
               <Tooltip {...tooltipStyle} formatter={(v, n) => [n0(Number(v)), String(n)]} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="capacity" name="Kapasitas/15 mnt (asumsi)" fill="#cbd5e1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="capacity" name="Kapasitas/15 mnt (asumsi)" fill="#3a3a40" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="queue" name="Orang antre (simulasi)" fill={CLASS_COLOR.Simulasi} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ChartBox>
