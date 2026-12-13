@@ -1,3 +1,4 @@
+import { FreshMeter, AccessMark } from './viz';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CLASS_INFO, provenanceLabel } from '../../analytics/classes';
 import { CATEGORY_LABEL } from '../../analytics/calendar';
@@ -8,7 +9,7 @@ import { ACCESS_DATE, SOURCE_BY_ID } from '../../analytics/sources';
 import { RIDES, TICKETS, ZONES, type TicketId, type ZoneId } from '../../data/park';
 import { useStore } from '../../state/store';
 import { Icon } from './icons';
-import { activeDims } from './kit';
+import { activeDims, Tip } from './kit';
 import { CLASS_COLOR } from './palette';
 import { href, type Page } from './route';
 import { useAnalytics, useDrawer } from './state';
@@ -76,7 +77,7 @@ function LiveSummary({ compact }: { compact?: boolean }) {
           : 'Unavailable';
   return (
     <a className={compact ? 'fresh' : 'fresh'} href={href('metodologi', query, 'monitoring')} data-testid="live-summary" data-status={worst} title="Buka monitoring sumber data">
-      <i className={`sdot sd-${worst.toLowerCase()}`} />
+      <FreshMeter status={worst} />
       <span>
         Sumber live <b className="num">{live}/{reg.length}</b>
       </span>
@@ -89,10 +90,11 @@ export function Rail({ page }: { page: Page }) {
   return (
     <nav className="rail" aria-label="Navigasi utama">
       <a className="rail-brand" href={href('ringkasan', query)} aria-label="Jatim Park 1 Control Tower, ke Executive Overview">
-        <BrandMark />
+        <img className="brand-logo" src="/brand/jtp-logo-on-dark.webp" alt="Jatim Park" width="720" height="251" />
+        <img className="brand-mark" src="/brand/jtp-mark.webp" alt="" width="240" height="105" />
         <span>
-          <b>JTP1 Control Tower</b>
-          <small>Tourism analytics · studi kasus</small>
+          <b>Control Tower · JTP1</b>
+          <small>Tourism analytics</small>
         </span>
       </a>
       {NAV.map((g) => (
@@ -108,6 +110,7 @@ export function Rail({ page }: { page: Page }) {
       ))}
       <div className="rail-foot">
         <p>Studi kasus portofolio independen · tidak berafiliasi dengan JTP Group</p>
+        <p>Logo & peta © Jatim Park Group · foto Wikimedia Commons CC BY 4.0</p>
       </div>
     </nav>
   );
@@ -336,7 +339,7 @@ export function Drawer() {
                     {s.grade ? ` · grade ${s.grade}` : ''}
                   </p>
                   <p>
-                    <span className={`access access-${s.access === 'Terverifikasi' ? 'ok' : s.access === 'Sebagian' ? 'part' : 'no'}`}>{s.access}</span> {s.accessNote}
+                    <AccessMark access={s.access} /> {s.accessNote}
                   </p>
                   {s.note && <p className="muted">{s.note}</p>}
                   <a href={s.url} target="_blank" rel="noreferrer">
@@ -389,8 +392,9 @@ export function PageHead({ page, right }: { page: Page; right?: ReactNode }) {
         <p className="crumb">
           {t.crumb} <span aria-hidden>/</span> {t.title}
         </p>
-        <h1>{t.title}</h1>
-        <p className="muted">{t.sub}</p>
+        <h1>
+          {t.title} <Tip text={t.sub} align="start" />
+        </h1>
       </div>
       <div className="pagehead-right">
         {right}

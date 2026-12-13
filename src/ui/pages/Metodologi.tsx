@@ -32,7 +32,7 @@ import { SettingsPage } from '../settings/SettingsPage';
 import { SourceHealth } from '../live/weatherWidgets';
 import { LIVE_SOURCES } from '../../live/registry';
 import { STATUS_HELP, STATUS_LABEL, type FreshStatus } from '../../live/freshness';
-import { StatusPill } from '../dash/viz';
+import { StatusPill, AccessMark } from '../dash/viz';
 import { ageLabel } from '../../live/freshness';
 
 function MonitoringTab() {
@@ -373,7 +373,7 @@ export function MetodologiPage() {
                 { key: 'date', label: 'Terbit', value: (s) => s.published },
                 { key: 'acc', label: 'Diakses', value: () => ACCESS_DATE },
                 { key: 'cls', label: 'Kelas', value: (s) => s.cls + (s.grade ? ` · ${s.grade}` : ''), render: (s) => (<span className="prov static"><i style={{ background: CLASS_COLOR[s.cls as DataClass] ?? '#9aa19b' }} />{s.cls}{s.grade ? ` · ${s.grade}` : ''}</span>) },
-                { key: 'access', label: 'Status akses', value: (s) => s.access, render: (s) => <span className={`access access-${s.access === 'Terverifikasi' ? 'ok' : s.access === 'Sebagian' ? 'part' : 'no'}`}>{s.access}</span> },
+                { key: 'access', label: 'Status akses', value: (s) => s.access, render: (s) => <AccessMark access={s.access} /> },
                 { key: 'note', label: 'Catatan akses', value: (s) => s.accessNote },
                 { key: 'url', label: 'URL', value: (s) => s.url, render: () => null, width: '0' },
               ]}

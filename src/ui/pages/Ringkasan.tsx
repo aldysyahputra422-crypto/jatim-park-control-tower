@@ -13,12 +13,17 @@ import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
-import { Alerts, Ring } from '../dash/viz';
+import { Alerts } from '../dash/viz';
 import { SOURCES } from '../../analytics/sources';
 import { HolidayList, PROV_HOL, PROV_WX, WeatherNow, useWeather } from '../live/weatherWidgets';
 import { useExternalAlerts } from './Cuaca';
-import { StatusPill } from '../dash/viz';
-import { UI } from '../dash/palette';
+import { AccessGrid, StatusPill } from '../dash/viz';
+import { ProvChip } from '../dash/kit';
+import { OfficialMap, type Tone } from '../dash/OfficialMap';
+import { PARK_PHOTO } from '../../data/officialMap';
+import { RIDES } from '../../data/park';
+import { useStore } from '../../state/store';
+import { slotLabel } from '../../engine/clock';
 
 const V2019 = ANNUAL_VISITORS.find((o) => o.year === 2019)!.visitors;
 
@@ -42,6 +47,7 @@ export function RingkasanPage() {
   return (
     <main className="page">
       <PageHead page="ringkasan" />
+      <ParkHero />
       <TodayBlock />
       <Block kind="obs" title="Kunjungan tahunan Jatim Park 1" hint="Satu-satunya observasi pengunjung JTP1: total tahunan BPS yang dikutip jurnal (S01).">
         <div className="kpis span-4">
@@ -180,8 +186,6 @@ function TodayBlock() {
   const w = useWeather();
   const alerts = useExternalAlerts();
   const { query } = useAnalytics();
-  const access = { ok: 0, part: 0, no: 0 };
-  SOURCES.forEach((s) => (s.access === 'Terverifikasi' ? access.ok++ : s.access === 'Sebagian' ? access.part++ : access.no++));
   return (
     <Block kind="live" title="Kondisi hari ini" hint="Prakiraan live dan kalender resmi untuk keputusan operasional. Tidak ada data operasional aktual JTP1 di sini.">
       <Panel title="Cuaca Kota Batu" ind={['O5']} prov={PROV_WX} uses={[]} className="wx" testId="today-weather" actions={<StatusPill status={w.status} testId="today-wx-status" />}>
@@ -191,21 +195,74 @@ function TodayBlock() {
         <Alerts items={alerts.slice(0, 3)} />
       </Panel>
       <Panel title="Keandalan sumber" ind={['O7']} prov={{ title: 'Registri sumber', cls: 'Observasi', note: 'Status akses tiap sumber yang dipakai dashboard.' }} uses={[]} testId="today-sources" note={<a className="link" href={href('metodologi', query, 'monitoring')}>Monitoring</a>}>
-        <Ring
-          size={118}
-          stroke={12}
-          center={`${access.ok}/${SOURCES.length}`}
-          sub="terverifikasi"
-          slices={[
-            { label: 'Terverifikasi', value: access.ok, color: UI.green },
-            { label: 'Sebagian', value: access.part, color: UI.amber },
-            { label: 'Belum', value: access.no, color: UI.red },
-          ]}
-        />
+        <AccessGrid items={SOURCES.map((s) => s.access)} testId="access-grid" />
       </Panel>
       <Panel title="Libur resmi mendatang" ind={['T3']} prov={PROV_HOL} uses={[]} span={4} className="hol-wide" testId="today-holidays">
         <HolidayList n={4} />
       </Panel>
     </Block>
+  );
+}
+
+const SIM_TONE: Record<string, Tone> = { green: 'ok', yellow: 'warn', red: 'bad', black: 'off' };
+const PARK_FACTS = { attractions: 63, hours: '08.30–16.30' };
+
+function ParkHero() {
+  const { scenario, day } = useStore();
+  const { filters: f, setFilters } = useAnalytics();
+  const obs2023 = ANNUAL_VISITORS.find((o) => o.year === 2023)!;
+  const items = day.current.rides.map((r) => ({
+    id: r.id,
+    name: RIDES.find((x) => x.id === r.id)?.name ?? r.id,
+    value: r.status === 'black' ? '–' : `${n0(r.wait)}′`,
+    tone: SIM_TONE[r.status],
+  }));
+  return (
+    <section className="hero" data-testid="park-hero">
+      <figure className="hero-photo">
+        <img src={PARK_PHOTO.src} alt={PARK_PHOTO.alt} />
+        <div className="hero-facts">
+          <div>
+            <b className="num">{n0(obs2023.visitors)}</b>
+            <span>pengunjung 2023</span>
+            <ProvChip info={PROV.annual} compact />
+          </div>
+          <div>
+            <b className="num">{PARK_FACTS.attractions}</b>
+            <span>titik wahana & atraksi</span>
+            <ProvChip info={PROV.rides} compact />
+          </div>
+          <div>
+            <b className="num">{PARK_FACTS.hours}</b>
+            <span>jam buka WIB</span>
+            <ProvChip info={PROV.rides} compact />
+          </div>
+        </div>
+        <figcaption>
+          <a href={PARK_PHOTO.url} target="_blank" rel="noreferrer">
+            {PARK_PHOTO.credit}
+          </a>
+        </figcaption>
+      </figure>
+      <div className="hero-map">
+        <header>
+          <h2>Antrean wahana · simulator</h2>
+          <span className="num">{slotLabel(scenario.slot)}</span>
+          <ProvChip info={PROV.sim} compact />
+        </header>
+        <OfficialMap
+          testId="hero-map"
+          items={items}
+          selected={f.ride}
+          onPick={(id) => setFilters({ ride: f.ride === id ? 'all' : id })}
+          legend={[
+            { tone: 'ok', label: 'Lancar' },
+            { tone: 'warn', label: 'Padat' },
+            { tone: 'bad', label: 'Kritis' },
+            { tone: 'off', label: 'Tutup' },
+          ]}
+        />
+      </div>
+    </section>
   );
 }

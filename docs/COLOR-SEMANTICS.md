@@ -28,4 +28,18 @@ Observed and simulated values never share one series: simulated series use the i
 
 ## Freshness status
 
-`Live` green · `Tertunda` amber · `Usang` red · `Sebagian` amber (fallback provider) · `Simulasi` indigo (no live data, scenario only) · `Tidak tersedia` red · `Memuat` gray.
+Shown as a 4-segment freshness meter plus a word, never as a coloured pill or pulsing dot (IBCS SUCCESS "Unify/Simplify": shape carries the state, colour only flags a problem; colour is never the only signal).
+
+| Status | Meter | Colour |
+| --- | --- | --- |
+| `Live` | 4/4 filled | text (neutral) |
+| `Tertunda` | 3/4 | amber |
+| `Sebagian` (fallback provider) | 2/4 | neutral; amber in topbar summary |
+| `Usang` | 1/4 | amber |
+| `Tidak tersedia` | 0/4 + red slash | muted |
+| `Simulasi` | 0/4 dashed | indigo (simulation class colour) |
+| `Memuat` | 0/4, segments blink | muted |
+
+## Source access status
+
+Harvey balls (Booz Allen consulting notation), monochrome: ● `Terverifikasi` · ◑ `Sebagian` · ○ `Belum terverifikasi`. Three levels only, matching the precision of the check. The Overview "Keandalan sumber" card is a unit chart: one ball per source, sorted best to worst, with counts.

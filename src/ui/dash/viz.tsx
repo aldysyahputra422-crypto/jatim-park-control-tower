@@ -12,12 +12,80 @@ export function Badge({ icon, cls, tone }: { icon: string; cls?: DataClass; tone
   );
 }
 
+/** Filled segments = how current the feed is. Shape and word carry the state; colour only flags problems. */
+const FRESH_BARS: Record<FreshStatus, number> = { Live: 4, Delayed: 3, Partial: 2, Stale: 1, Unavailable: 0, Simulated: 0, Loading: 0 };
+
+export function FreshMeter({ status }: { status: FreshStatus }) {
+  const n = FRESH_BARS[status];
+  return (
+    <svg className={`fmeter fm-${status.toLowerCase()}`} width="15" height="12" viewBox="0 0 15 12" aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={i * 4} y={9 - i * 3} width="3" height={3 + i * 3} rx="0.75" className={i < n ? 'on' : 'off'} />
+      ))}
+      {status === 'Unavailable' && <line x1="1" y1="11" x2="14" y2="1" className="slash" />}
+    </svg>
+  );
+}
+
 export function StatusPill({ status, testId }: { status: FreshStatus; testId?: string }) {
   return (
     <span className={`st-pill st-${status}`} title={STATUS_HELP[status]} data-testid={testId} data-status={status}>
-      <i className={`sdot sd-${status.toLowerCase()}`} />
+      <FreshMeter status={status} />
       {STATUS_LABEL[status]}
     </span>
+  );
+}
+
+export type AccessLevel = 'Terverifikasi' | 'Sebagian' | 'Belum terverifikasi';
+const ACCESS_FILL: Record<AccessLevel, 0 | 0.5 | 1> = { Terverifikasi: 1, Sebagian: 0.5, 'Belum terverifikasi': 0 };
+
+/** Harvey ball (Booz Allen notation): full = verified, half = partly, empty = not yet. */
+export function HarveyBall({ fill, size = 12 }: { fill: 0 | 0.5 | 1; size?: number }) {
+  const r = size / 2 - 1;
+  const c = size / 2;
+  return (
+    <svg className="hball" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+      <circle cx={c} cy={c} r={r} className="ring" />
+      {fill === 1 && <circle cx={c} cy={c} r={r} className="fill" />}
+      {fill === 0.5 && <path d={`M${c} ${c - r} A${r} ${r} 0 0 1 ${c} ${c + r} Z`} className="fill" />}
+    </svg>
+  );
+}
+
+export function AccessMark({ access, size }: { access: AccessLevel; size?: number }) {
+  return (
+    <span className="access-mark" data-access={ACCESS_FILL[access]} title={`Status akses: ${access}`}>
+      <HarveyBall fill={ACCESS_FILL[access]} size={size} />
+      {access}
+    </span>
+  );
+}
+
+/** One Harvey ball per source, sorted best → worst, with counts per level. */
+export function AccessGrid({ items, testId }: { items: AccessLevel[]; testId?: string }) {
+  const order: AccessLevel[] = ['Terverifikasi', 'Sebagian', 'Belum terverifikasi'];
+  const count = (a: AccessLevel) => items.filter((x) => x === a).length;
+  const sorted = [...items].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return (
+    <div className="agrid" data-testid={testId}>
+      <div className="agrid-head">
+        <b className="num">{count('Terverifikasi')}</b>
+        <span>/ {items.length} sumber terverifikasi</span>
+      </div>
+      <div className="agrid-balls" role="img" aria-label={order.map((a) => `${count(a)} ${a}`).join(', ')}>
+        {sorted.map((a, i) => (
+          <HarveyBall key={i} fill={ACCESS_FILL[a]} size={14} />
+        ))}
+      </div>
+      <div className="agrid-key">
+        {order.map((a) => (
+          <span key={a}>
+            <HarveyBall fill={ACCESS_FILL[a]} size={10} />
+            <b className="num">{count(a)}</b> {a === 'Belum terverifikasi' ? 'Belum' : a}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
