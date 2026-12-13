@@ -21,6 +21,12 @@ describe('actual-data CSV parser', () => {
     expect(r.issues.map((i) => i.line)).toEqual([3, 4, 5, 6]);
   });
 
+  it('keeps separators inside quoted cells in their column', () => {
+    const r = parseActualCsv('date,note,visitors\n2023-01-01,"libur, 2",1200\n2023-01-02,"a ""b"", 3",900\n');
+    expect(r.issues).toEqual([]);
+    expect(r.rows.map((x) => x.visitors)).toEqual([1200, 900]);
+  });
+
   it('rejects files without the required header', () => {
     expect(parseActualCsv('day,count\n2023-01-01,1').issues[0].message).toMatch(/date.*visitors/);
     expect(parseActualCsv('').issues[0].message).toMatch(/kosong/);

@@ -38,8 +38,23 @@ export function parseDate(raw: string): string | null {
   return null;
 }
 
+/** RFC 4180-style split: separators inside double quotes stay in the cell, "" is an escaped quote. */
 function splitLine(line: string, sep: string): string[] {
-  return line.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1').trim());
+  const cells: string[] = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') (cur += '"'), i++;
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) cells.push(cur.trim()), (cur = '');
+    else cur += ch;
+  }
+  cells.push(cur.trim());
+  return cells;
 }
 
 export function parseActualCsv(text: string): ParseResult {
