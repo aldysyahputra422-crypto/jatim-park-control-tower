@@ -211,7 +211,7 @@ function ParkHero() {
   const { scenario, day } = useStore();
   const { filters: f, setFilters } = useAnalytics();
   const obs2023 = ANNUAL_VISITORS.find((o) => o.year === 2023)!;
-  const items = day.current.rides.map((r) => ({
+  const items = (f.showSim ? day.current.rides : []).map((r) => ({
     id: r.id,
     name: RIDES.find((x) => x.id === r.id)?.name ?? r.id,
     value: r.status === 'black' ? '–' : `${n0(r.wait)}′`,
@@ -255,13 +255,22 @@ function ParkHero() {
           items={items}
           selected={f.ride}
           onPick={(id) => setFilters({ ride: f.ride === id ? 'all' : id })}
-          legend={[
-            { tone: 'ok', label: 'Lancar' },
-            { tone: 'warn', label: 'Padat' },
-            { tone: 'bad', label: 'Kritis' },
-            { tone: 'off', label: 'Tutup' },
-          ]}
+          legend={
+            f.showSim
+              ? [
+                  { tone: 'ok', label: 'Lancar' },
+                  { tone: 'warn', label: 'Padat' },
+                  { tone: 'bad', label: 'Kritis' },
+                  { tone: 'off', label: 'Tutup' },
+                ]
+              : undefined
+          }
         />
+        {!f.showSim && (
+          <p className="block-sim-hidden" data-testid="hero-sim-hidden">
+            Antrean simulator disembunyikan karena toggle Tampilkan simulasi nonaktif.
+          </p>
+        )}
       </div>
     </section>
   );
