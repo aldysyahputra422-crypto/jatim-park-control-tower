@@ -128,16 +128,21 @@ const BASE_STARS = [1, 2, 3, 4, 5].map((s) => PUBLIC_RATING.stars[s as 1 | 2 | 3
 const PEAK_SHIFT = [0.03, 0.02, 0.01, -0.03, -0.03];
 export const RATING_PRIOR = { mean: 4.0, weight: 50 };
 
+function starProbs(d: SimDay) {
+  const p = BASE_STARS.map((b, i) => Math.max(0, b + (dayKind(d) === 'peak' ? PEAK_SHIFT[i] : 0)));
+  const ps = p.reduce((a, b) => a + b, 0);
+  return p.map((v) => v / ps);
+}
+
 export function reviews(days: SimDay[]) {
   const stars = [0, 0, 0, 0, 0];
   const months = new Map<number, { month: number; n: number; sum: number; neg: number }>();
   for (const d of days) {
     const n = d.visitors * REVIEW_RATE;
-    const p = BASE_STARS.map((b, i) => Math.max(0, b + (dayKind(d) === 'peak' ? PEAK_SHIFT[i] : 0)));
-    const ps = p.reduce((a, b) => a + b, 0);
+    const p = starProbs(d);
     const m = months.get(d.month) ?? { month: d.month, n: 0, sum: 0, neg: 0 };
     p.forEach((v, i) => {
-      const c = (n * v) / ps;
+      const c = n * v;
       stars[i] += c;
       m.sum += c * (i + 1);
       if (i < 2) m.neg += c;
@@ -166,7 +171,10 @@ export function sentiment(days: SimDay[]) {
   const positive = r.stars[3] + r.stars[4];
   const neutral = r.stars[2];
   const negative = r.stars[0] + r.stars[1];
-  const negDays = days.map((d) => ({ ...d, visitors: d.visitors * REVIEW_RATE * (dayKind(d) === 'peak' ? 0.27 : 0.21) }));
+  const negDays = days.map((d) => {
+    const p = starProbs(d);
+    return { ...d, visitors: d.visitors * REVIEW_RATE * (p[0] + p[1]) };
+  });
   const aspects = mixed(negDays, COMPLAINT_ASPECTS, COMPLAINT_MIX);
   const aspectSum = aspects.reduce((s, a) => s + a.n, 0) || 1;
   return { positive, neutral, negative, total: r.n, aspects: aspects.map((a) => ({ label: a.label, share: a.n / aspectSum })), monthly: r.monthly };
