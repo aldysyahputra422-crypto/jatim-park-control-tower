@@ -59,7 +59,7 @@ export function OperasionalPage() {
 
       <Block kind="sim" title={`Operasional tersimulasi · ${dateLabel(scenario.date)}, s.d. ${slotLabel(scenario.slot)}`} hint="Dari Simulator Operasional untuk tanggal simulasi terpilih. Ubah tanggal, cuaca, dan aksi di halaman simulator.">
         <div className="kpis span-4">
-          <Kpi ind="O4" label="Kapasitas vs antrean" value={totalCap ? pct1(totalQ / (totalCap * 2)) : '–'} sub={`${n0(totalQ)} antre · kapasitas ${n0(totalCap)}/15 mnt`} cls="Simulasi" prov={PROV.load} testId="kpi-o4" />
+          <Kpi ind="O4" label="Kapasitas vs antrean" value={totalCap ? pct1(totalQ / totalCap) : '–'} sub={`${n0(totalQ)} antre · kapasitas ${n0(totalCap)}/15 mnt`} cls="Simulasi" prov={PROV.load} testId="kpi-o4" />
           <Kpi ind="C5" label="Feedback portal" value={n0(fb.length)} sub={`${negative} keluhan · simulasi`} cls="Simulasi" prov={PROV.feedback} testId="kpi-c5" />
           <Kpi ind="C7" label="Pemulihan terkirim" value={n0(recovered)} sub="e-voucher pemulihan" cls="Simulasi" prov={PROV.sim} />
           <Kpi ind="M1" label="Biaya voucher" value={rpM(vCost)} sub={`${vouchers.length} voucher terklaim`} cls="Simulasi" prov={PROV.marketing} />
