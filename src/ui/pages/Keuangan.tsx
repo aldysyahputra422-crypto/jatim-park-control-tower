@@ -46,11 +46,11 @@ export function KeuanganPage() {
     pk('weekend', 'Asumsi kalender · geser porsi weekend', true);
     pk('nataruWeekend', 'Asumsi kalender', true);
     pk('school', 'Asumsi kalender', true);
-    const sk = (key: keyof Assumptions, label: string) =>
-      rows.push({ label, hint: 'Asumsi · ±20%', lo: total(params, { ...settings, [key]: settings[key] * 0.8 }, false), hi: total(params, { ...settings, [key]: settings[key] * 1.2 }, false), loLabel: '−20%', hiLabel: '+20%' });
+    const sk = (key: keyof Assumptions, label: string, cap = Infinity) =>
+      rows.push({ label, hint: 'Asumsi · ±20%', lo: total(params, { ...settings, [key]: settings[key] * 0.8 }, false), hi: total(params, { ...settings, [key]: Math.min(cap, settings[key] * 1.2) }, false), loLabel: '−20%', hiLabel: '+20%' });
     sk('fnbPerCapita', 'Belanja F&B / orang');
     sk('merchPerCapita', 'Belanja merch / orang');
-    sk('mixTerusan3', 'Porsi tiket Terusan 3');
+    sk('mixTerusan3', 'Porsi tiket Terusan 3', Math.max(settings.mixTerusan3, 1 - settings.mixJp1ma));
     return rows.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi));
   }, [dailyOk, f, days, params, settings]);
 
