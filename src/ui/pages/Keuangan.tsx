@@ -9,10 +9,11 @@ import { yearFor } from '../../engine/events';
 import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { n0, pct1, pctSigned, rpM } from '../dash/format';
-import { Block, DAILY_DIMS, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { Block, DAILY_DIMS, Empty, Kpi, Panel } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, PRESET_COLOR, UI } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { PageHead } from '../dash/Shell';
+import { SynthOr, SynthRevenueKpi, SynthRevenueReport, useSynthOn } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 import { Ring, Tornado, type TornadoRow } from '../dash/viz';
 
@@ -28,6 +29,7 @@ export const PROV_SENS = {
 
 export function KeuanganPage() {
   const { filters: f, rev, revSum, dailyOk, presetYears, days } = useAnalytics();
+  const synthOn = useSynthOn();
   const { scenario } = useStore();
   const { params, settings } = scenario;
 
@@ -91,7 +93,7 @@ export function KeuanganPage() {
               <Kpi ind="R3" icon="chart" label="Rata-rata per hari" value={rpM(rev.length ? revSum.total / rev.length : 0)} sub={`${rev.length} hari terfilter`} cls="Simulasi" prov={PROV.revenue} />
               <Kpi ind="R4" icon="ticket" label="Porsi tiket" value={pct1(revSum.total ? revSum.ticketTotal / revSum.total : 0)} sub={rpM(revSum.ticketTotal)} cls="Simulasi" prov={PROV.revenue} />
               <Kpi ind="R3" icon="wallet" label="Porsi non-tiket" value={pct1(revSum.total ? nonTicket / revSum.total : 0)} sub="F&B + merch · asumsi belanja" cls="Simulasi" prov={PROV.revenue} />
-              <Kpi ind="R10" label="Laporan keuangan aktual" value="Belum tersedia" sub="tidak dipublikasikan" cls="Pending" prov={{ title: 'Revenue aktual JTP1', cls: 'Pending', indicators: ['R10'] }} testId="kpi-fin-actual" />
+              <SynthRevenueKpi testId="kpi-fin-actual" />
             </div>
             <Panel title="Komposisi revenue" ind={['R3', 'R4']} prov={PROV.revenue} uses={[...REV_USES]} span={2} testId="fin-ring">
               <Ring
@@ -157,8 +159,10 @@ export function KeuanganPage() {
           </>
         )}
       </Block>
-      <Block kind="pending" title="Data keuangan aktual">
-        <Pending id="R10" span={4} />
+      <Block kind={synthOn ? 'synth' : 'pending'} title="Data keuangan aktual">
+        <SynthOr id="R10" span={4}>
+          <SynthRevenueReport span={4} />
+        </SynthOr>
       </Block>
     </main>
   );

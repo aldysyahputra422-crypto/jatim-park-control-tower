@@ -102,7 +102,7 @@ test('queue heatmap cross-filters by ride; finance responds to price index', asy
   await price.press('Enter');
   await page.getByTestId('nav-keuangan').click();
   await expect(page.getByTestId('kpi-fin-total')).not.toHaveText(before);
-  await expect(page.getByTestId('kpi-fin-actual')).toContainText('Belum tersedia');
+  await expect(page.getByTestId('kpi-fin-actual')).toContainText('sintetis');
   await expect(page.getByTestId('fin-tornado').locator('.tor-row')).toHaveCount(7);
 });
 

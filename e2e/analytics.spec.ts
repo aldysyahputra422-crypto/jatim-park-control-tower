@@ -159,7 +159,7 @@ test('CSV export carries data class and provenance; drawer explains sources', as
   await expect(page.getByTestId('drawer')).toContainText(/Prakiraan|Simulasi/);
 });
 
-test('all 54 indicators are present; 9 pending panels never show numbers', async ({ page }) => {
+test('all 54 indicators are present; 9 pending slots show synthetic data only when simulation is on', async ({ page }) => {
   await page.goto('/#/metodologi/indikator');
   await expect(page.getByTestId('indicators').locator('.dtable-count')).toContainText('54 baris');
   await page.goto('/#/ringkasan');
@@ -170,6 +170,14 @@ test('all 54 indicators are present; 9 pending panels never show numbers', async
   for (const [p, ids] of Object.entries(pending)) {
     await page.goto(`/#/${p}`);
     for (const id of ids) {
+      const s = page.getByTestId(`synth-${id}`);
+      await expect(s).toContainText('Data sintetis');
+      await expect(s.locator('.synth-body[data-cls="Simulasi"]')).toHaveCount(1);
+      await expect(page.getByTestId(`pending-${id}`)).toHaveCount(0);
+    }
+    await page.goto(`/#/${p}?sim=0`);
+    for (const id of ids) {
+      await expect(page.getByTestId(`synth-${id}`)).toHaveCount(0);
       const el = page.getByTestId(`pending-${id}`);
       await expect(el).toContainText('Belum tersedia');
       await expect(el.locator('.num, .kpi-value')).toHaveCount(0);

@@ -894,3 +894,14 @@ body { background: var(--bg); }
 .aspect-bars { display: grid; gap: 12px; padding-top: 4px; }
 .aspect-row { display: grid; grid-template-columns: 110px 1fr 56px; gap: 12px; align-items: center; font-size: 13px; color: var(--text-2); }
 .aspect-row b { text-align: right; color: var(--text); }
+
+/* Synthetic panels */
+.block-tag-synth { background: rgba(138, 150, 240, 0.1); color: #a9b3ff; border: 1px dashed rgba(138, 150, 240, 0.45); }
+.synth-body { display: grid; gap: 12px; }
+.synth-head { margin: 0; font-size: 13px; color: var(--text-2); }
+.synth-head b { font-size: 22px; color: var(--text); margin-right: 4px; letter-spacing: -0.02em; }
+.synth-split { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.synth-aspects .aspect-row { grid-template-columns: 96px 1fr 48px; font-size: 12px; }
+@media (max-width: 640px) { .synth-split { grid-template-columns: 1fr; } }
+.synth-tag { justify-self: start; font-size: 10.5px; letter-spacing: 0.04em; color: #a9b3ff; border: 1px dashed rgba(138, 150, 240, 0.45); border-radius: 999px; padding: 2px 8px; }
+.synth-stack { display: grid; gap: 14px; }

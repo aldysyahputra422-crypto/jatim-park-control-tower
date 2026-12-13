@@ -6,12 +6,13 @@ import { slotLabel } from '../../engine/clock';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1, rpM } from '../dash/format';
-import { Block, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { Block, DataTable, Empty, Kpi, Panel } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { ReviewAspectsPanel } from './ProxyPanels';
+import { SynthOr, SynthRating, SynthSentiment } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 
 const TOPIC = { antrean: 'Antrean terlalu lama', puas: 'Puas', kebersihan: 'Kebersihan' } as const;
@@ -54,8 +55,12 @@ export function OperasionalPage() {
             </BarChart>
           </ChartBox>
         </Panel>
-        <Pending id="C3" />
-        <Pending id="C4" />
+        <SynthOr id="C3" span={1}>
+          <SynthRating />
+        </SynthOr>
+        <SynthOr id="C4" span={1}>
+          <SynthSentiment />
+        </SynthOr>
         <ReviewAspectsPanel />
       </Block>
 

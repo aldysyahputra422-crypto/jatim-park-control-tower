@@ -10,7 +10,7 @@ import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pctSigned } from '../dash/format';
 import { Icon } from '../dash/icons';
-import { Block, DAILY_DIMS, DataTable, Empty, Panel, Pending, Seg } from '../dash/kit';
+import { Block, DAILY_DIMS, DataTable, Empty, Panel, Seg } from '../dash/kit';
 import { AXIS, BAND, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
@@ -18,6 +18,7 @@ import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
 import { useActuals } from '../../analytics/actualStore';
 import { RevisitPanel, SurveyProfilePanel } from './ProxyPanels';
+import { SynthDemographics, SynthOr, SynthOrigin, SynthRevisit, useSynthOn } from './SynthPanels';
 
 type Gran = 'harian' | 'mingguan' | 'bulanan';
 
@@ -56,6 +57,7 @@ export function PengunjungPage() {
   const { scenario, dispatch } = useStore();
   const [gran, setGran] = useState<Gran>('bulanan');
   const actuals = useActuals();
+  const synthOn = useSynthOn();
   const actualMap = useMemo(() => new Map((actuals?.rows ?? []).map((r) => [r.date, r.visitors])), [actuals]);
   const data = useMemo(() => series(days, presetYears, gran, actualMap), [days, presetYears, gran, actualMap]);
   const hasActual = data.some((r) => r.a !== undefined);
@@ -315,10 +317,16 @@ export function PengunjungPage() {
         )}
       </Block>
 
-      <Block kind="pending" title="Profil pengunjung" hint="Data POS/CRM pengelola tidak publik, jadi panel terkunci tetap ada. Survei akademik di sampingnya hanya gambaran kasar (Proksi eksternal).">
-        <Pending id="V7" />
-        <Pending id="V8" />
-        <Pending id="V9" />
+      <Block kind={synthOn ? 'synth' : 'pending'} title="Profil pengunjung" hint={synthOn ? 'Data POS/CRM pengelola tidak publik, jadi panel diisi data sintetis berlabel Simulasi. Matikan "Tampilkan simulasi" untuk melihat slot terkunci. Survei akademik = Proksi eksternal.' : 'Data POS/CRM pengelola tidak publik, jadi panel terkunci tetap ada. Survei akademik di sampingnya hanya gambaran kasar (Proksi eksternal).'}>
+        <SynthOr id="V7" span={1}>
+          <SynthDemographics span={2} />
+        </SynthOr>
+        <SynthOr id="V8" span={1}>
+          <SynthOrigin span={2} />
+        </SynthOr>
+        <SynthOr id="V9" span={1}>
+          <SynthRevisit span={2} />
+        </SynthOr>
         <SurveyProfilePanel />
         <RevisitPanel />
       </Block>

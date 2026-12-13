@@ -147,7 +147,7 @@ export function Panel({
   );
 }
 
-export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | 'pending' | 'live'; title: string; hint?: string; children: ReactNode }) {
+export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | 'pending' | 'live' | 'synth'; title: string; hint?: string; children: ReactNode }) {
   const { filters } = useAnalytics();
   if (kind === 'sim' && !filters.showSim) {
     return (
@@ -159,7 +159,7 @@ export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | '
   return (
     <section className={`block block-${kind}`} data-testid={`block-${kind}`}>
       <header className="block-head">
-        <span className={`block-tag block-tag-${kind}`}>{kind === 'obs' ? 'Observasi' : kind === 'sim' ? 'Analisis simulasi' : kind === 'live' ? 'Live · prakiraan & kalender' : 'Pending data'}</span>
+        <span className={`block-tag block-tag-${kind}`}>{kind === 'obs' ? 'Observasi' : kind === 'sim' ? 'Analisis simulasi' : kind === 'live' ? 'Live · prakiraan & kalender' : kind === 'synth' ? 'Data sintetis · ilustrasi' : 'Pending data'}</span>
         <h2>{title}</h2>
         {hint && <Tip text={hint} align="start" />}
       </header>

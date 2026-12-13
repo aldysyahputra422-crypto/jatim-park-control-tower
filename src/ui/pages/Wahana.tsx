@@ -6,13 +6,14 @@ import { GREEN_MAX, YELLOW_MAX } from '../../engine/status';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1 } from '../dash/format';
-import { Block, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { Block, DataTable, Empty, Kpi, Panel } from '../dash/kit';
 import { OfficialMap } from '../dash/OfficialMap';
 import { OFF_MAP, RIDE_PHOTOS, RIDE_PINS } from '../../data/officialMap';
 import { AXIS, CLASS_COLOR, GRID, SIM_DIM, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
+import { SynthOr, SynthPreference, useSynthOn } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 
 const RIDE_USES = ['zone', 'ride', 'kind'] as const;
@@ -28,6 +29,7 @@ const waitOrClosed = (r?: { status: string; wait: number }) => (r && r.status !=
 
 export function WahanaPage() {
   const { stats, rides, filters: f, setFilters, query } = useAnalytics();
+  const synthOn = useSynthOn();
   const { scenario, day, dispatch } = useStore();
   const sorted = [...stats].sort((a, b) => b.riderShare - a.riderShare);
   const heat = heatmap(scenario.params.queueScale, rides);
@@ -285,8 +287,10 @@ export function WahanaPage() {
         )}
       </Block>
 
-      <Block kind="pending" title="Preferensi pengunjung">
-        <Pending id="A8" span={2} />
+      <Block kind={synthOn ? 'synth' : 'pending'} title="Preferensi pengunjung">
+        <SynthOr id="A8">
+          <SynthPreference />
+        </SynthOr>
         <div className="panel span-2 aside-note">
           <p>
             Semua {RIDES.length} wahana dianalisis dengan analogi proksi. Tanggal simulator saat ini {dateLabel(scenario.date)}.{' '}

@@ -16,3 +16,21 @@ Kesembilan indikator Pending (V7, V8, V9, A8, R10, C3, C4, M3, M4) tetap berstat
 | M3 Channel, M4 Kampanye | – | – | – | Tetap Pending | Butuh kode channel/UTM di transaksi |
 
 Tidak ada dataset Kaggle khusus JTP1. Jatim Park Group bukan emiten, jadi tidak ada laporan keuangan publik.
+
+## Data sintetis (atas permintaan pemilik proyek)
+
+Saat toggle **Tampilkan simulasi** aktif, kesembilan slot Pending diisi data sintetis dari `src/analytics/synthetic.ts`. Indikator tetap berstatus Pending di inventaris (data asli belum ada); panel berlabel **Simulasi** dengan tanda "Data sintetis · bukan data JTP1". Matikan toggle untuk kembali ke slot terkunci.
+
+| Slot | Cara membangkitkan | Kalibrasi |
+|---|---|---|
+| V7 | Pengunjung tersimulasi × campuran usia/gender per jenis hari | Usia dewasa ke S21, anak naik di musim libur |
+| V8 | Campuran 8 wilayah per jenis hari | Jawa Timur 72% / 68% / 53%, proksi JTP3 64% |
+| V9 | Porsi ulang 44% / 37% / 26% per jenis hari | Lebih rendah dari 90% S22 (bias sampel) |
+| A8 | Survei sintetis n=400, peluang ∝ porsi penumpang^0,8 × variasi | Proksi antrean wahana |
+| R10 | Revenue tersimulasi × (1 − 7% kebocoran) ± 4% bulanan | Asumsi diskon/komplimen |
+| C3 | 0,15% pengunjung menulis ulasan; bintang dari distribusi TripAdvisor (S09), lebih buruk di hari puncak; rating ditarik ke 4,0 dengan bobot 50 | S09 |
+| C4 | Bintang 4–5 positif, 3 netral, 1–2 negatif; aspek keluhan per jenis hari | S09, S24 |
+| M3 | Campuran 5 channel per jenis hari, revenue tiket per hari | Asumsi |
+| M4 | 4 kampanye 2023 dengan kode promo, penukaran 6–10%, inkrementalitas 35% | Asumsi |
+
+Jenis hari: hari kerja, akhir pekan/libur nasional/cuti, musim puncak (Lebaran, Nataru, libur sekolah). Semua angka deterministik dan ikut filter global.
