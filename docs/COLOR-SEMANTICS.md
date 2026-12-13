@@ -7,11 +7,11 @@ Colour encodes **what kind of number** you are looking at, then **whether it is 
 | Class | Colour | Meaning |
 |---|---|---|
 | Observasi | `#f4f4f5` white | Published figure about JTP1 (e.g. BPS annual visitors) |
-| Konteks termodelkan | `#2ec4b6` teal | Reanalysis (Open-Meteo ERA5) |
-| Prakiraan | `#5ac8fa` sky | Forecast (BMKG, Open-Meteo forecast, CAMS AQI) |
-| Proksi | `#b57cff` purple | External pattern (PortAventura / Tivoli) |
-| Asumsi | `#d6a54a` ochre | Analyst parameter |
-| Simulasi | `#7c8cff` indigo | Output of the simulation engine |
+| Konteks termodelkan | `#4fb8ae` teal | Reanalysis (Open-Meteo ERA5) |
+| Prakiraan | `#6cb8e6` sky | Forecast (BMKG, Open-Meteo forecast, CAMS AQI) |
+| Proksi | `#a98bf0` purple | External pattern (PortAventura / Tivoli) |
+| Asumsi | `#c9a25a` ochre | Analyst parameter |
+| Simulasi | `#8a96f0` indigo | Output of the simulation engine |
 | Pending | `#5c5c64` gray | No source; never shows a number |
 
 Observed and simulated values never share one series: simulated series use the indigo class colour or dashed strokes, with an explicit legend.

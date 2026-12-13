@@ -107,7 +107,7 @@ export function PengunjungPage() {
               <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
               <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
               <Line dataKey="observed" name="Observasi" stroke={CLASS_COLOR.Observasi} strokeWidth={2.5} isAnimationActive={false} dot={{ r: 3 }} connectNulls={false} />
-              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#ff4d4f" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#f06a6a" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
               {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#8e8e96" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
               {f.showSim && <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
             </LineChart>
@@ -117,7 +117,7 @@ export function PengunjungPage() {
               { color: CLASS_COLOR.Observasi, label: 'Observasi' },
               ...(f.showSim
                 ? [
-                    { color: '#ff4d4f', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
+                    { color: '#f06a6a', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
                     { color: '#8e8e96', label: 'Datar', dashed: true },
                     { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
                   ]

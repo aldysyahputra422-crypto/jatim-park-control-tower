@@ -122,7 +122,7 @@ export function WahanaPage() {
                     <CartesianGrid stroke={GRID} vertical={false} />
                     <XAxis dataKey="t" {...AXIS} minTickGap={20} />
                     <YAxis {...AXIS} width={40} unit=" m" />
-                    <ReferenceLine y={YELLOW_MAX} stroke="#ff4d4f" strokeDasharray="4 4" />
+                    <ReferenceLine y={YELLOW_MAX} stroke="#f06a6a" strokeDasharray="4 4" />
                     <Tooltip {...tooltipStyle} formatter={(v) => [v == null ? 'Tutup' : `${v} mnt`, 'Antrean tersimulasi']} />
                     <Line dataKey="wait" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
@@ -180,7 +180,7 @@ export function WahanaPage() {
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} tickFormatter={(v: string) => v.split(' ')[0]} />
                   <YAxis {...AXIS} width={36} unit="m" />
-                  <ReferenceLine y={YELLOW_MAX} stroke="#ff4d4f" strokeDasharray="4 4" />
+                  <ReferenceLine y={YELLOW_MAX} stroke="#f06a6a" strokeDasharray="4 4" />
                   <Tooltip {...tooltipStyle} formatter={(v, n) => [`${v} mnt`, String(n)]} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="avg" name="Rata-rata (proksi)" fill={CLASS_COLOR.Proksi} radius={[4, 4, 0, 0]} isAnimationActive={false} />
@@ -241,7 +241,7 @@ export function WahanaPage() {
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} />
                   <YAxis {...AXIS} width={34} unit="%" />
                   <Tooltip {...tooltipStyle} formatter={(v) => [`${v}%`, 'Downtime (proksi)']} />
-                  <Bar dataKey="v" fill="#b57cff" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="v" fill="#a98bf0" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ChartBox>
             </Panel>

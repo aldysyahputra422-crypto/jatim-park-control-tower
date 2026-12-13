@@ -10,8 +10,8 @@ Dark-first enterprise dashboard. Visual references: Panora-style widget grid and
 | Surfaces | `--surface #151518` → `--surface-4 #2e2e34` | One step lighter per nesting level |
 | Lines | `--line` 7%, `--line-2` 12%, `--line-3` 20% white | Borders only; no coloured borders on panels |
 | Text | `--text #f4f4f5`, `--text-2`, `--text-3`, `--text-4` | `--text-3` minimum for body copy (WCAG AA on surface) |
-| Identity | `--orange #ff6b1a`, `--orange-2 #ff8a45` | Primary action, active nav, accent KPI, top-ranked bars |
-| Semantic | green `#32d27a`, red `#ff4d4f`, amber, blue `#4da3ff`, purple `#b57cff`, gray | Status only (good / bad / warning / info / proxy / closed) |
+| Identity | `--orange #f59e4c`, `--orange-2 #f7b37a` | Primary action, active nav, accent KPI, top-ranked bars |
+| Semantic | green `#4cc38a`, red `#f06a6a`, amber, blue `#64a8f0`, purple `#a98bf0`, gray | Status only (good / bad / warning / info / proxy / closed) |
 | Radius | 10 / 14 / 20 px (`--r-m`, `--r-l`, `--r-xl`) | Panels `--r-xl`, controls `--r-l`, pills 999px |
 | Type | Inter Variable, tabular numerals (`.num`) | KPI 28–32px / 650, panel title 14px / 620, labels 11px uppercase |
 

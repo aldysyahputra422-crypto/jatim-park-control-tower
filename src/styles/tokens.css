@@ -21,33 +21,33 @@
   --text-4: #5c5c64;
 
   /* Identity & interaction */
-  --orange: #ff6b1a;
-  --orange-2: #ff8a45;
+  --orange: #f59e4c;
+  --orange-2: #f7b37a;
   --orange-ink: #1c0a00;
-  --orange-soft: rgba(255, 107, 26, 0.14);
-  --orange-line: rgba(255, 107, 26, 0.45);
+  --orange-soft: rgba(245, 158, 76, 0.14);
+  --orange-line: rgba(245, 158, 76, 0.45);
 
   /* Semantic status */
-  --green: #32d27a;
-  --green-soft: rgba(50, 210, 122, 0.14);
-  --amber: #ffb224;
-  --amber-soft: rgba(255, 178, 36, 0.14);
-  --red: #ff4d4f;
-  --red-soft: rgba(255, 77, 79, 0.14);
-  --blue: #4da3ff;
-  --blue-soft: rgba(77, 163, 255, 0.14);
-  --purple: #b57cff;
-  --purple-soft: rgba(181, 124, 255, 0.14);
+  --green: #4cc38a;
+  --green-soft: rgba(76, 195, 138, 0.14);
+  --amber: #e8b44c;
+  --amber-soft: rgba(232, 180, 76, 0.14);
+  --red: #f06a6a;
+  --red-soft: rgba(240, 106, 106, 0.14);
+  --blue: #64a8f0;
+  --blue-soft: rgba(100, 168, 240, 0.14);
+  --purple: #a98bf0;
+  --purple-soft: rgba(169, 139, 240, 0.14);
   --gray: #8e8e96;
   --gray-soft: rgba(142, 142, 150, 0.14);
 
   /* Data classes (provenance) */
   --c-obs: #f4f4f5;
-  --c-ctx: #2ec4b6;
-  --c-fc: #5ac8fa;
-  --c-proxy: #b57cff;
-  --c-asm: #d6a54a;
-  --c-sim: #7c8cff;
+  --c-ctx: #4fb8ae;
+  --c-fc: #6cb8e6;
+  --c-proxy: #a98bf0;
+  --c-asm: #c9a25a;
+  --c-sim: #8a96f0;
   --c-pending: #5c5c64;
 
   /* Shape & depth */
