@@ -44,6 +44,12 @@ test('actual-data upload validates rows, scores accuracy, and feeds visitor pane
   await expect(page.getByTestId('kpi-actual')).toBeVisible();
 
   await page.goto('/#/metodologi/aktual');
+  const lone = ['date,visitors', '2023-01-02,800', '2023-01-09,820', '2023-01-16,840'].join('\n');
+  await page.getByTestId('actual-file').setInputFiles({ name: 'lone.csv', mimeType: 'text/csv', buffer: Buffer.from(lone) });
+  await page.goto('/#/pengunjung?m=1&sim=0');
+  await page.getByTestId('visitors-actual-only').getByTestId('gran').getByText('Harian').click();
+  await expect(page.getByTestId('visitors-actual-only').locator('svg.recharts-surface circle')).toHaveCount(3);
+  await page.goto('/#/metodologi/aktual');
   const partial = ['date,visitors', ...Array.from({ length: 10 }, (_, i) => `2023-01-${String(i + 1).padStart(2, '0')},900`)].join('\n');
   await page.getByTestId('actual-file').setInputFiles({ name: 'partial.csv', mimeType: 'text/csv', buffer: Buffer.from(partial) });
   await expect(page.getByTestId('actual-meta')).toContainText('10');

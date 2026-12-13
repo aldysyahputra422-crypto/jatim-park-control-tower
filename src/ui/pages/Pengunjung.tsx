@@ -59,6 +59,12 @@ export function PengunjungPage() {
   const data = useMemo(() => series(days, presetYears, gran, actualMap), [days, presetYears, gran, actualMap]);
   const hasActual = data.some((r) => r.a !== undefined);
   const anyActual = days.some((d) => actualMap.has(d.date));
+  // Observations with no neighbour on either side form no line segment, so they are drawn as dots.
+  const isolatedDot = (p: { cx?: number; cy?: number; index?: number }) => {
+    const i = p.index ?? -1;
+    const lone = data[i]?.a !== undefined && data[i - 1]?.a === undefined && data[i + 1]?.a === undefined;
+    return lone && p.cx !== undefined && p.cy !== undefined ? <circle key={i} cx={p.cx} cy={p.cy} r={2.5} fill={CLASS_COLOR.Observasi} /> : <g key={i} />;
+  };
   const granSeg = (
     <Seg<Gran>
       label="Granularitas"
@@ -177,7 +183,7 @@ export function PengunjungPage() {
                 <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
                 <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
                 <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Aktual (unggahan)']} />
-                <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={data.length < 3 || gran !== 'harian'} connectNulls={false} isAnimationActive={false} />
+                <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian' ? true : isolatedDot} connectNulls={false} isAnimationActive={false} />
               </LineChart>
             </ChartBox>
             )}
@@ -214,7 +220,7 @@ export function PengunjungPage() {
                   <Tooltip {...tooltipStyle} formatter={(v, name) => [Array.isArray(v) ? `${n0(Number(v[0]))}–${n0(Number(v[1]))}` : n0(Number(v)), String(name)]} />
                   <Area dataKey="band" name="Rentang Datar–Tajam" fill={BAND} stroke="none" fillOpacity={0.6} isAnimationActive={false} />
                   <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} strokeDasharray={hasActual ? '5 4' : undefined} dot={data.length < 3} isAnimationActive={false} />
-                  {hasActual && <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian'} connectNulls={false} isAnimationActive={false} />}
+                  {hasActual && <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian' ? true : isolatedDot} connectNulls={false} isAnimationActive={false} />}
                 </ComposedChart>
               </ChartBox>
               <Legend2
