@@ -4,7 +4,7 @@ import { SLOTS, OPEN_MIN, SLOT_MIN } from '../../data/park';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, pct1 } from '../dash/format';
-import { Block, Kpi, Panel } from '../dash/kit';
+import { Block, Empty, Kpi, Panel } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, UI } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { PageHead } from '../dash/Shell';
@@ -44,6 +44,12 @@ export function AntreanPage() {
     <main className="page">
       <PageHead page="antrean" />
       <Block kind="sim" title="Pola antrean & kapasitas (proksi eksternal)" hint="Kurva dari PortAventura World / Tivoli Gardens (S14) × skala antrean. Bukan antrean, utilisasi, atau downtime aktual JTP1.">
+        {rides.length === 0 ? (
+          <div className="span-4">
+            <Empty>Tidak ada wahana yang cocok dengan filter zona, wahana, dan tipe saat ini.</Empty>
+          </div>
+        ) : (
+        <>
         <div className="kpis span-4">
           <Kpi ind="A4" icon="queue" label="Antrean puncak (pola)" value={`${n0(peak.v)} mnt`} sub={peak.ride ? `${peak.ride} · ${peak.hour}` : 'tidak ada wahana'} cls="Proksi" prov={PROV.proxy} testId="kpi-q-peak" accent />
           <Kpi ind="A3" icon="alert" label="Bottleneck P90" value={bottleneck ? `${n0(bottleneck.p90Wait)} mnt` : '–'} sub={bottleneck ? bottleneck.ride.name : '–'} cls="Proksi" prov={PROV.proxy} testId="kpi-q-bottleneck" />
@@ -126,6 +132,8 @@ export function AntreanPage() {
             })}
           </div>
         </Panel>
+        </>
+        )}
       </Block>
     </main>
   );
