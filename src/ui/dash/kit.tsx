@@ -52,6 +52,15 @@ export function IndChips({ ids }: { ids: string[] }) {
   );
 }
 
+/** Compact explanation: keeps panels chart-first while the full text stays one hover/focus away. */
+export function Tip({ text, align = 'end' }: { text: string; align?: 'start' | 'end' }) {
+  return (
+    <span className={`tip tip-${align}`} tabIndex={0} role="note" aria-label={text} data-tip={text} data-testid="tip">
+      <Icon name="info" size={13} />
+    </span>
+  );
+}
+
 export type FilterDim = 'year' | 'date' | 'tags' | 'ticket' | 'zone' | 'ride' | 'kind' | 'month';
 const DIM_LABEL: Record<FilterDim, string> = {
   year: 'Tahun',
@@ -106,12 +115,15 @@ export function Panel({
   const { filters } = useAnalytics();
   const ignored = activeDims(filters).filter((d) => !uses.includes(d));
   const provs = Array.isArray(prov) ? prov : [prov];
+  const noteTip = typeof note === 'string' ? note : null;
+  const footNote = noteTip ? null : note;
   return (
     <section className={`panel span-${span} ${className}`} data-testid={testId ?? `panel-${ind.join('-')}`}>
       <header className="panel-head">
         <div className="panel-title">
           <h3>{title}</h3>
           <IndChips ids={ind} />
+          {noteTip && <Tip text={noteTip} align="start" />}
         </div>
         <div className="panel-actions">
           {actions}
@@ -121,9 +133,9 @@ export function Panel({
         </div>
       </header>
       <div className="panel-body">{children}</div>
-      {(note || ignored.length > 0) && (
+      {(footNote || ignored.length > 0) && (
         <footer className="panel-foot">
-          {note}
+          {footNote}
           {ignored.length > 0 && (
             <span className="ignored" data-testid="filter-ignored">
               Filter tidak berlaku di visual ini: {ignored.map((d) => DIM_LABEL[d]).join(', ')}
@@ -149,7 +161,7 @@ export function Block({ kind, title, children, hint }: { kind: 'obs' | 'sim' | '
       <header className="block-head">
         <span className={`block-tag block-tag-${kind}`}>{kind === 'obs' ? 'Observasi' : kind === 'sim' ? 'Analisis simulasi' : kind === 'live' ? 'Live · prakiraan & kalender' : 'Pending data'}</span>
         <h2>{title}</h2>
-        {hint && <p>{hint}</p>}
+        {hint && <Tip text={hint} align="start" />}
       </header>
       <div className="grid">{children}</div>
     </section>

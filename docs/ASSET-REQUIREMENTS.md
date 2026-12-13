@@ -28,6 +28,13 @@ Audit aset visual, identitas merek, ikonografi, tipografi, peta, dan favicon unt
 
 ## 2. Ringkasan Audit per Domain
 
+> **Pembaruan 2026-12-13 — keputusan pemilik project.** Pemilik project memutuskan memakai logo resmi JTP dan peta pengunjung resmi Jatim Park 1 (salinan dari jtp.id/jatimpark1) untuk studi kasus portofolio non-komersial. Konsekuensinya:
+> - `public/brand/jtp-logo-on-dark.webp` dan `jtp-mark.webp`: logo resmi, teks gelap diubah ke putih agar terbaca di latar gelap. Tidak ada perubahan bentuk.
+> - `public/media/jtp1-official-map.webp`: peta resmi di-crop (bagian ilustrasi saja). Pin wahana ditempatkan manual (`src/data/officialMap.ts`) dan tetap berlabel ilustratif.
+> - Foto Wikimedia Commons (CC BY 4.0, Indonesiagood): kawasan, Science Center, Galeri Etnik, Museum Tubuh, kolam Zona B, semuanya diperkecil ke 960 px (WebP). Kredit ditampilkan pada tiap foto.
+> - Kredit "Logo & peta © Jatim Park Group" dan keterangan "tidak berafiliasi" tampil di rail. Non-komersial tidak otomatis berarti bebas izin; aset ini dicabut bila pemegang hak keberatan.
+> - "Superman Coaster" yang dimodelkan sejak v1 tidak ada di peta resmi terbaru, sehingga tampil sebagai "di luar peta". Museum Tubuh berada di gedung terpisah.
+
 ### A. Identitas Merek & Logo Resmi
 - **Sumber resmi terverifikasi**:
   - Logo JTP 1 (PNG): `https://nos.wjv-1.neo.id/cdn-jatimpark1/2022/12/logo_jatimpark1.png` dan `https://jtp.id/jatimpark1/24hour/storage/2023/01/logo_jatimpark1-small.png`

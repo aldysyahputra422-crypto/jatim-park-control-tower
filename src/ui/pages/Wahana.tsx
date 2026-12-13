@@ -7,6 +7,8 @@ import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1 } from '../dash/format';
 import { Block, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { OfficialMap } from '../dash/OfficialMap';
+import { OFF_MAP, RIDE_PHOTOS, RIDE_PINS } from '../../data/officialMap';
 import { AXIS, CLASS_COLOR, GRID, SIM_DIM, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
@@ -60,7 +62,7 @@ export function WahanaPage() {
               { key: 'zone', label: 'Zona usulan (A)', value: (r) => ZONES[r.zone].name },
               { key: 'kind', label: 'Indoor/outdoor (A)', value: (r) => r.kind },
               { key: 'proxy', label: 'Analogi proksi (P)', value: (r) => r.proxy },
-              { key: 'map', label: 'Posisi peta', value: (r) => (r.approx ? 'Ilustratif: tidak ada di peta 2022' : `Ilustratif: no. ${r.mapNo} di peta 2022`) },
+              { key: 'map', label: 'Posisi peta', value: (r) => (RIDE_PINS[r.id] ? `Ilustratif: no. ${RIDE_PINS[r.id].no} di peta resmi` : `Ilustratif: ${OFF_MAP[r.id] ?? 'tidak ada di peta resmi'}`) },
             ]}
           />
         </Panel>
@@ -76,6 +78,16 @@ export function WahanaPage() {
                 {ZONES[sel.ride.zone].name} · {sel.ride.kind} · analogi proksi {sel.ride.proxy}
               </p>
             </div>
+            {RIDE_PHOTOS[sel.ride.id] && (
+              <figure className="drill-photo" data-testid="drill-photo">
+                <img src={RIDE_PHOTOS[sel.ride.id].src} alt={RIDE_PHOTOS[sel.ride.id].alt} loading="lazy" />
+                <figcaption>
+                  <a href={RIDE_PHOTOS[sel.ride.id].url} target="_blank" rel="noreferrer">
+                    {RIDE_PHOTOS[sel.ride.id].credit}
+                  </a>
+                </figcaption>
+              </figure>
+            )}
             <div className="drill-actions">
               <button
                 type="button"
@@ -150,6 +162,14 @@ export function WahanaPage() {
                   </Bar>
                 </BarChart>
               </ChartBox>
+            </Panel>
+            <Panel title="Peta rider share" ind={['A2', 'A1']} prov={[PROV.riderShare, PROV.rides]} uses={[...RIDE_USES]} span={2} testId="rider-map" note="Ukuran titik = rider share tersimulasi. Posisi dari peta resmi, ilustratif. Klik untuk drill-through.">
+              <OfficialMap
+                testId="rider-omap"
+                items={sorted.map((s) => ({ id: s.ride.id, name: s.ride.name, value: `${n1(s.riderShare * 100)}%`, tone: 'neutral', weight: s.riderShare / Math.max(0.01, sorted[0]?.riderShare ?? 1) }))}
+                selected={f.ride}
+                onPick={pick}
+              />
             </Panel>
             <Panel title="Pola antrean rata-rata & P90" ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2}>
               <ChartBox height={240} label="Antrean rata-rata dan P90 per wahana dari proksi">

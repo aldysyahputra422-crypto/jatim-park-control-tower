@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { HOURS, OCCUPANCY_CURVE, heatmap } from '../../analytics/proxy';
 import { SLOTS, OPEN_MIN, SLOT_MIN } from '../../data/park';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, pct1 } from '../dash/format';
-import { Block, Empty, Kpi, Panel } from '../dash/kit';
+import { Block, Empty, Kpi, Panel, Seg } from '../dash/kit';
+import { OfficialMap, toneFor, type MapItem } from '../dash/OfficialMap';
 import { AXIS, CLASS_COLOR, GRID, UI } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { PageHead } from '../dash/Shell';
@@ -18,6 +20,13 @@ function heatColor(v: number, max: number) {
   if (t < 0.02) return 'rgba(255,255,255,0.04)';
   return `rgba(255, ${Math.round(150 - t * 90)}, ${Math.round(60 - t * 40)}, ${0.18 + t * 0.78})`;
 }
+
+type MapMetric = 'p90' | 'util' | 'down';
+const LEGEND = {
+  p90: [{ tone: 'ok', label: '< 20′' }, { tone: 'warn', label: '20–40′' }, { tone: 'bad', label: '≥ 40′' }],
+  util: [{ tone: 'ok', label: '< 60%' }, { tone: 'warn', label: '60–85%' }, { tone: 'bad', label: '≥ 85%' }],
+  down: [{ tone: 'ok', label: '< 5%' }, { tone: 'warn', label: '5–15%' }, { tone: 'bad', label: '≥ 15%' }],
+} as const;
 
 const slotTime = (s: number) => {
   const m = OPEN_MIN + s * SLOT_MIN;
@@ -40,6 +49,14 @@ export function AntreanPage() {
   const occ = OCCUPANCY_CURVE.map((v, i) => ({ t: slotTime(i), v: Math.round(v * 100) })).slice(0, SLOTS);
   const ids = new Set(rides.map((r) => r.id));
   const live = day.current.rides.filter((r) => ids.has(r.id));
+  const [metric, setMetric] = useState<MapMetric>('p90');
+  const mapItems: MapItem[] = stats.map((s) =>
+    metric === 'p90'
+      ? { id: s.ride.id, name: s.ride.name, value: `${n0(s.p90Wait)}′`, tone: toneFor(s.p90Wait, 20, 40), weight: s.p90Wait / maxP90 }
+      : metric === 'util'
+        ? { id: s.ride.id, name: s.ride.name, value: pct1(s.utilization), tone: toneFor(s.utilization, 0.6, 0.85), weight: s.utilization }
+        : { id: s.ride.id, name: s.ride.name, value: pct1(s.downtimeShare), tone: toneFor(s.downtimeShare, 0.05, 0.15), weight: s.downtimeShare * 3 },
+  );
   return (
     <main className="page">
       <PageHead page="antrean" />
@@ -57,6 +74,37 @@ export function AntreanPage() {
           <Kpi ind="O4" icon="ride" label="Kapasitas teoretis" value={`${n0(capHour)}/jam`} sub={`${stats.length} wahana · proksi`} cls="Proksi" prov={PROV.proxy} />
           <Kpi ind="A7" icon="clock" label="Downtime rata-rata" value={pct1(down)} sub="porsi slot tutup · proksi" cls="Proksi" prov={PROV.proxy} />
         </div>
+        <Panel
+          title="Peta tekanan wahana"
+          ind={['A3', 'A5', 'A7']}
+          prov={[PROV.proxy, PROV.rides]}
+          uses={[...RIDE_USES]}
+          span={2}
+          testId="queue-map"
+          note="Warna dan angka dari pola proksi eksternal × skala antrean, ditempatkan di peta resmi. Klik titik untuk cross-filter."
+          actions={<Seg label="Metrik peta" value={metric} onChange={setMetric} testId="queue-map-metric" options={[{ v: 'p90', l: 'P90' }, { v: 'util', l: 'Utilisasi' }, { v: 'down', l: 'Downtime' }]} />}
+        >
+          <OfficialMap items={mapItems} selected={f.ride} onPick={(id) => setFilters({ ride: f.ride === id ? 'all' : id })} legend={[...LEGEND[metric]]} />
+        </Panel>
+        <Panel title="Peringkat bottleneck (P90 vs rata-rata)" ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2} testId="queue-rank">
+          <div className="rank">
+            {ranked.map((s, i) => (
+              <div className="rank-row" key={s.ride.id}>
+                <span>
+                  <b>{s.ride.name}</b>
+                  <small>
+                    {s.ride.kind} · zona {s.ride.zone}
+                  </small>
+                </span>
+                <div className="rank-bar">
+                  <i className="p90" style={{ width: `${(s.p90Wait / maxP90) * 100}%`, background: i < 3 ? UI.orange : UI.muted }} />
+                  <i className="avg" style={{ width: `${(s.avgWait / maxP90) * 100}%` }} />
+                </div>
+                <b className="num">{n0(s.p90Wait)}′</b>
+              </div>
+            ))}
+          </div>
+        </Panel>
         <Panel title="Heatmap antrean per jam" ind={['A4']} prov={PROV.proxy} uses={[...RIDE_USES]} span={4} testId="queue-heatmap" note="Menit tunggu median per jam (pola proksi × skala). Klik nama wahana untuk cross-filter.">
           <div className="heat" style={{ gridTemplateColumns: `minmax(120px, 160px) repeat(${HOURS.length}, minmax(38px, 1fr))` }}>
             <span />
@@ -79,26 +127,7 @@ export function AntreanPage() {
             ))}
           </div>
         </Panel>
-        <Panel title="Peringkat bottleneck (P90 vs rata-rata)" ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2} testId="queue-rank">
-          <div className="rank">
-            {ranked.map((s, i) => (
-              <div className="rank-row" key={s.ride.id}>
-                <span>
-                  <b>{s.ride.name}</b>
-                  <small>
-                    {s.ride.kind} · zona {s.ride.zone}
-                  </small>
-                </span>
-                <div className="rank-bar">
-                  <i className="p90" style={{ width: `${(s.p90Wait / maxP90) * 100}%`, background: i < 3 ? UI.orange : UI.muted }} />
-                  <i className="avg" style={{ width: `${(s.avgWait / maxP90) * 100}%` }} />
-                </div>
-                <b className="num">{n0(s.p90Wait)}′</b>
-              </div>
-            ))}
-          </div>
-        </Panel>
-        <Panel title="Okupansi taman sepanjang hari (pola)" ind={['O1']} prov={PROV.proxy} uses={[]} span={2} note="Porsi terhadap jam puncak, dari proksi eksternal.">
+        <Panel title="Okupansi taman sepanjang hari (pola)" ind={['O1']} prov={PROV.proxy} uses={[]} span={4} note="Porsi terhadap jam puncak, dari proksi eksternal.">
           <ChartBox height={230} label="Kurva okupansi intraday dari proksi">
             <AreaChart data={occ} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
               <defs>
