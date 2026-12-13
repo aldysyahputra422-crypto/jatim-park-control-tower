@@ -12,7 +12,7 @@ import { WeatherCard } from '../live/WeatherCard';
 
 export function SimulatorPage() {
   const { day, scenario, dispatch } = useStore();
-  const { preset, query, year } = useAnalytics();
+  const { preset, query, year, filters } = useAnalytics();
   const d = year.find((x) => x.date === scenario.date);
   return (
     <main className="live sim-light" data-testid="simulator">
@@ -42,7 +42,7 @@ export function SimulatorPage() {
       </div>
       <div className="live-right">
         <Kpis />
-        <RideMatrix />
+        <RideMatrix focus={filters.ride === 'all' ? undefined : filters.ride} />
         <a className="link small" href={href('metodologi', query)}>
           Ubah parameter & preset di Methodology Center
         </a>
