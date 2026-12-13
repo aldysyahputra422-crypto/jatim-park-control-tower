@@ -75,6 +75,7 @@ export function BriefPage() {
   const avg = (xs: typeof days) => (xs.length ? xs.reduce((n, d) => n + d.visitors, 0) / xs.length : 0);
   const ordinary = avg(days.filter((d) => d.category === 'biasa' && !d.weekend));
   const best = (['lebaran', 'nataru', 'sekolah', 'nasional'] as const).map((c) => ({ c, v: avg(days.filter((d) => d.category === c)) })).sort((a, b) => b.v - a.v)[0];
+  const ratioOk = ordinary > 0 && best.v > 0;
   const rainy = days.filter((d) => d.rainy);
   const dry = days.filter((d) => !d.rainy);
   const top5 = [...stats].sort((a, b) => b.p90Wait - a.p90Wait).slice(0, 5).map((s) => ({ name: s.ride.name, p90: Math.round(s.p90Wait) }));
@@ -224,7 +225,14 @@ export function BriefPage() {
                 </li>
                 {showSim && peak && (
                   <li>
-                    Puncak tersimulasi di <b>{MONTHS[peak.month - 1]}</b> ({n0(peak.visitors)}); hari {CATEGORY_LABEL[best.c].toLowerCase()} ≈ <b>{n1(ordinary ? best.v / ordinary : 0)}×</b> weekday biasa (asumsi skenario).
+                    Puncak tersimulasi di <b>{MONTHS[peak.month - 1]}</b> ({n0(peak.visitors)})
+                    {ratioOk ? (
+                      <>
+                        ; hari {CATEGORY_LABEL[best.c].toLowerCase()} ≈ <b>{n1(best.v / ordinary)}×</b> weekday biasa (asumsi skenario).
+                      </>
+                    ) : (
+                      '.'
+                    )}
                   </li>
                 )}
                 {showSim && rainy.length > 0 && dry.length > 0 && (
