@@ -151,6 +151,23 @@ export function PengunjungPage() {
         </Panel>
       </Block>
 
+      {!f.showSim && dailyOk && hasActual && (
+        <Block kind="obs" title="Data aktual unggahan" hint="Simulasi disembunyikan; hanya data harian unggahan pengguna yang ditampilkan.">
+          <Panel title="Pengunjung aktual (unggahan)" ind={['V3']} prov={PROV.actual} uses={DAILY_DIMS} span={4} testId="visitors-actual-only">
+            <ChartBox height={240} label="Pengunjung aktual unggahan">
+              <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
+                <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
+                <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Aktual (unggahan)']} />
+                <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={data.length < 3 || gran !== 'harian'} connectNulls={false} isAnimationActive={false} />
+              </LineChart>
+            </ChartBox>
+            <Legend2 items={[{ color: CLASS_COLOR.Observasi, label: 'Observasi · data unggahan' }]} />
+          </Panel>
+        </Block>
+      )}
+
       <Block
         kind="sim"
         title="Distribusi pengunjung 2023 tersimulasi"

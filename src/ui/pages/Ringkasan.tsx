@@ -138,6 +138,22 @@ export function RingkasanPage() {
         </Panel>
       </Block>
 
+      {acc && (
+        <Block kind="obs" title="Data aktual unggahan" hint="Data harian yang diunggah pengguna, pada tanggal di dalam filter aktif. Belum diverifikasi dashboard.">
+          <div className="kpis span-4">
+            <Kpi
+              ind="V3"
+              label="Pengunjung aktual (unggahan)"
+              value={n0(acc.actualTotal)}
+              sub={`${acc.n} hari cocok${f.showSim && acc.wape !== null ? ` · WAPE ${pct1(acc.wape)}` : ''}`}
+              cls="Observasi"
+              prov={PROV.actual}
+              testId="kpi-actual"
+            />
+          </div>
+        </Block>
+      )}
+
       <Block kind="sim" title="Analisis simulasi 2023" hint="Distribusi harian dikunci ke total observasi 737.650. Semua angka di blok ini hasil simulasi.">
         {!dailyOk ? (
           <div className="span-4">
@@ -150,17 +166,6 @@ export function RingkasanPage() {
               <Kpi ind="V3" label="Rata-rata per hari" value={n0(days.length ? total / days.length : 0)} sub="tersimulasi" cls="Simulasi" prov={PROV.daily} />
               <Kpi ind="R2" label="Revenue tersimulasi" value={rpM(revSum.total)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} testId="kpi-sim-revenue" />
               <Kpi ind="R5" label="Per-capita tersimulasi" value={rpM(revSum.perCapita)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} />
-              {acc && (
-                <Kpi
-                  ind="V3"
-                  label="Pengunjung aktual (unggahan)"
-                  value={n0(acc.actualTotal)}
-                  sub={`${acc.n} hari cocok${acc.wape === null ? '' : ` · WAPE ${pct1(acc.wape)}`}`}
-                  cls="Observasi"
-                  prov={PROV.actual}
-                  testId="kpi-actual"
-                />
-              )}
               <Kpi ind="A2" label="Rider share teratas" value={top ? pct1(top.riderShare) : '–'} sub={top ? `${top.ride.name} · proksi` : 'Tidak ada wahana'} cls="Simulasi" prov={PROV.riderShare} />
             </div>
             <Panel title="Pengunjung tersimulasi per bulan" ind={['V3']} prov={PROV.daily} uses={DAILY_DIMS} span={3} note="Klik batang bulan untuk cross-filter seluruh halaman.">

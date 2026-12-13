@@ -31,6 +31,10 @@ test('actual-data upload validates rows, scores accuracy, and feeds visitor pane
 
   await page.goto('/#/pengunjung?m=1');
   await expect(page.getByTestId('visitors-daily')).toContainText('Pengunjung aktual vs simulasi');
+  await page.goto('/#/pengunjung?m=1&sim=0');
+  await expect(page.getByTestId('visitors-actual-only')).toBeVisible();
+  await page.goto('/#/ringkasan?sim=0');
+  await expect(page.getByTestId('kpi-actual')).not.toContainText('WAPE');
   await page.goto('/#/pengunjung?m=2');
   await expect(page.getByTestId('visitors-daily')).toContainText('Pengunjung tersimulasi');
 
