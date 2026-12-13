@@ -7,6 +7,9 @@ interface Entry {
   data: unknown;
 }
 
+/** Monitoring re-checks due sources and re-renders ages on this cadence. */
+export const REGISTRY_TICK_MS = 60_000;
+
 const store = new Map<string, Entry>();
 const subs = new Set<() => void>();
 let version = 0;
@@ -77,7 +80,10 @@ export function useLive<T>(src: LiveSource<T>): LiveState<T> {
 export function useLiveRegistry() {
   useSyncExternalStore(subscribe, () => version);
   useEffect(() => {
-    LIVE_SOURCES.forEach((s) => void refresh(s as LiveSource<unknown>));
+    const run = () => LIVE_SOURCES.forEach((s) => void refresh(s as LiveSource<unknown>));
+    run();
+    const t = setInterval(() => (run(), emit()), REGISTRY_TICK_MS);
+    return () => clearInterval(t);
   }, []);
   const now = Date.now();
   return LIVE_SOURCES.map((s) => {
