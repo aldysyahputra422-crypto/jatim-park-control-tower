@@ -63,9 +63,9 @@ export const HOLIDAYS: Holiday[] = [
   N('2027-12-26', 'Isra Mikraj', 'S18'),
 ];
 
+/** Calendar date in Kota Batu (WIB, UTC+7, no DST), independent of the viewer's device time zone. */
 export function localISO(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return new Date(d.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
 export function upcomingHolidays(today: string, n = 5): Holiday[] {

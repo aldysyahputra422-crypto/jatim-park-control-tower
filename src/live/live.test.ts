@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOLIDAYS, daysUntil, upcomingHolidays } from '../analytics/holidays';
+import { HOLIDAYS, daysUntil, localISO, upcomingHolidays } from '../analytics/holidays';
 import { SOURCE_BY_ID } from '../analytics/sources';
 import { EMPTY_META, HOUR, HttpError, MIN, backoffMs, combineStatus, dedupe, fetchJson, readCache, statusFor, writeCache } from './freshness';
 import { BMKG, LIVE_SOURCES, OM_AIR, OM_FORECAST } from './registry';
@@ -145,5 +145,12 @@ describe('live registry and holidays', () => {
     expect([...HOLIDAYS].map((h) => h.date)).toEqual([...HOLIDAYS].map((h) => h.date).sort());
     expect(upcomingHolidays('2026-12-13', 2).map((h) => h.date)).toEqual(['2026-12-24', '2026-12-25']);
     expect(daysUntil('2026-12-13', '2026-12-25')).toBe(12);
+  });
+});
+
+describe('Kota Batu calendar date', () => {
+  it('uses WIB regardless of device time zone', () => {
+    expect(localISO(new Date('2026-12-13T16:59:00Z'))).toBe('2026-12-13');
+    expect(localISO(new Date('2026-12-13T17:00:00Z'))).toBe('2026-12-14');
   });
 });
