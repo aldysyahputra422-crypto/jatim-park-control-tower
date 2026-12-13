@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, Tooltip, XAxis, YAxis } from 'recharts';
-import { byMonth, MONTHS } from '../../analytics/filters';
+import { byMonth, filterRides, MONTHS } from '../../analytics/filters';
 import { INDICATORS } from '../../analytics/indicators';
 import { ANNUAL_VISITORS, PUBLIC_RATING } from '../../analytics/observed';
 import { REVENUE_LABEL } from '../../analytics/revenue';
@@ -211,7 +211,8 @@ function ParkHero() {
   const { scenario, day } = useStore();
   const { filters: f, setFilters } = useAnalytics();
   const obs2023 = ANNUAL_VISITORS.find((o) => o.year === 2023)!;
-  const items = (f.showSim ? day.current.rides : []).map((r) => ({
+  const inScope = new Set(filterRides({ ...f, ride: 'all' }).map((r) => r.id));
+  const items = (f.showSim ? day.current.rides : []).filter((r) => inScope.has(r.id)).map((r) => ({
     id: r.id,
     name: RIDES.find((x) => x.id === r.id)?.name ?? r.id,
     value: r.status === 'black' ? '–' : `${n0(r.wait)}′`,
