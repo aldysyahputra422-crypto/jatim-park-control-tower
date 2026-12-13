@@ -152,7 +152,7 @@ export function BriefPage() {
             <div>
               <span className="b-label">{acc ? 'Akurasi vs data aktual' : 'Bottleneck P90'}</span>
               <b className="num" data-testid="brief-kpi4">{acc ? (acc.mape === null ? '–' : `MAPE ${pct1(acc.mape)}`) : top5[0] ? `${top5[0].p90} mnt` : '–'}</b>
-              <span className="b-sub">{acc ? `${acc.n} hari data unggahan · WAPE ${pct1(acc.wape)}` : top5[0] ? `${top5[0].name} · pola proksi` : 'tidak ada wahana di filter'}</span>
+              <span className="b-sub">{acc ? `${acc.n} hari data unggahan${acc.wape === null ? '' : ` · WAPE ${pct1(acc.wape)}`}` : top5[0] ? `${top5[0].name} · pola proksi` : 'tidak ada wahana di filter'}</span>
               {acc ? <Tag cls="Observasi" text="Observasi (unggahan) vs Simulasi" /> : <Tag cls="Proksi" text="Proksi eksternal" />}
             </div>
           </section>

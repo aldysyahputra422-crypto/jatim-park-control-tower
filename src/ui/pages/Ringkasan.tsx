@@ -155,7 +155,7 @@ export function RingkasanPage() {
                   ind="V3"
                   label="Pengunjung aktual (unggahan)"
                   value={n0(acc.actualTotal)}
-                  sub={`${acc.n} hari cocok · WAPE ${pct1(acc.wape)}`}
+                  sub={`${acc.n} hari cocok${acc.wape === null ? '' : ` · WAPE ${pct1(acc.wape)}`}`}
                   cls="Observasi"
                   prov={PROV.actual}
                   testId="kpi-actual"

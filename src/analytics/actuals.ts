@@ -96,18 +96,18 @@ export function parseActualCsv(text: string): ParseResult {
 
 export interface Accuracy {
   n: number;
-  /** Days with actual = 0 are excluded from MAPE (undefined) but kept in WAPE/bias/RMSE. */
+  /** Days with actual = 0 are excluded from MAPE; WAPE/bias are null when the matched actual total is 0. */
   zeroDays: number;
   mape: number | null;
-  wape: number;
-  bias: number;
+  wape: number | null;
+  bias: number | null;
   rmse: number;
   actualTotal: number;
   simTotal: number;
   from: string;
   to: string;
   byMonth: { month: number; actual: number; sim: number; days: number }[];
-  byCategory: { category: string; label: string; n: number; wape: number }[];
+  byCategory: { category: string; label: string; n: number; wape: number | null }[];
   worst: { date: string; actual: number; sim: number; error: number }[];
 }
 
@@ -141,8 +141,8 @@ export function compareToSim(rows: ActualRow[], sim: SimDay[]): Accuracy | null 
     n: pairs.length,
     zeroDays: pairs.length - nz.length,
     mape: nz.length ? nz.reduce((n, p) => n + Math.abs(p.sim - p.actual) / p.actual, 0) / nz.length : null,
-    wape: actualTotal > 0 ? absErr / actualTotal : 0,
-    bias: actualTotal > 0 ? (simTotal - actualTotal) / actualTotal : 0,
+    wape: actualTotal > 0 ? absErr / actualTotal : null,
+    bias: actualTotal > 0 ? (simTotal - actualTotal) / actualTotal : null,
     rmse: Math.sqrt(pairs.reduce((n, p) => n + (p.sim - p.actual) ** 2, 0) / pairs.length),
     actualTotal,
     simTotal,
@@ -150,8 +150,8 @@ export function compareToSim(rows: ActualRow[], sim: SimDay[]): Accuracy | null 
     to: pairs[pairs.length - 1].date,
     byMonth: [...months.values()].sort((a, b) => a.month - b.month),
     byCategory: [...cats.entries()]
-      .map(([category, c]) => ({ category, label: CATEGORY_LABEL[category as keyof typeof CATEGORY_LABEL] ?? category, n: c.n, wape: c.act > 0 ? c.abs / c.act : 0 }))
-      .sort((a, b) => b.wape - a.wape),
+      .map(([category, c]) => ({ category, label: CATEGORY_LABEL[category as keyof typeof CATEGORY_LABEL] ?? category, n: c.n, wape: c.act > 0 ? c.abs / c.act : null }))
+      .sort((a, b) => (b.wape ?? -1) - (a.wape ?? -1)),
     worst: pairs
       .map((p) => ({ date: p.date, actual: p.actual, sim: p.sim, error: p.sim - p.actual }))
       .sort((a, b) => Math.abs(b.error) - Math.abs(a.error))

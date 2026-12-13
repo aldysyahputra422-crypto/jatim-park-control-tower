@@ -58,6 +58,9 @@ describe('accuracy vs simulation', () => {
   it('excludes zero-visitor days from MAPE and returns null without overlap', () => {
     const a = compareToSim([{ date: sim[0].date, visitors: 0 }], sim)!;
     expect(a.mape).toBeNull();
+    expect(a.wape).toBeNull();
+    expect(a.bias).toBeNull();
+    expect(a.byCategory[0].wape).toBeNull();
     expect(a.zeroDays).toBe(1);
     expect(compareToSim([{ date: '2024-01-01', visitors: 5 }], sim)).toBeNull();
   });

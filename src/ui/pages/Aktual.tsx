@@ -78,8 +78,8 @@ export function ActualTab() {
             {(
               [
                 ['MAPE', acc.mape === null ? '–' : pct1(acc.mape), 'acc-mape'],
-                ['WAPE', pct1(acc.wape), 'acc-wape'],
-                ['Bias', pctSigned(acc.bias), 'acc-bias'],
+                ['WAPE', acc.wape === null ? '–' : pct1(acc.wape), 'acc-wape'],
+                ['Bias', acc.bias === null ? '–' : pctSigned(acc.bias), 'acc-bias'],
                 ['RMSE', `${n0(acc.rmse)}/hari`, 'acc-rmse'],
               ] as const
             ).map(([l, v, id]) => (
@@ -129,7 +129,7 @@ export function ActualTab() {
           </Panel>
           <Panel title="Error per kategori hari (WAPE)" ind={['V3', 'T2']} prov={PROV.accuracy} uses={[]} span={2} testId="actual-category">
             <ChartBox height={220} label="Batang WAPE per kategori hari">
-              <BarChart data={acc.byCategory} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
+              <BarChart data={acc.byCategory.filter((c) => c.wape !== null)} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke={GRID} horizontal={false} />
                 <XAxis type="number" {...AXIS} tickFormatter={(v) => pct1(Number(v))} />
                 <YAxis type="category" dataKey="label" {...AXIS} width={110} />
