@@ -56,8 +56,9 @@ export function BriefPage() {
   const actuals = useActuals();
   const sheet = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<'idle' | 'png' | 'error'>('idle');
-  const acc = actuals ? compareToSim(actuals.rows, days) : null;
   const showSim = f.showSim && dailyOk;
+  // Accuracy scores compare against the simulation, so they follow the simulation toggle.
+  const acc = actuals && showSim ? compareToSim(actuals.rows, days) : null;
 
   const y23 = ANNUAL_VISITORS.find((o) => o.year === 2023)!;
   const y22 = ANNUAL_VISITORS.find((o) => o.year === 2022)!;
