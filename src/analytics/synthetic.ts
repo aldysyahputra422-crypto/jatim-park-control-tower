@@ -224,7 +224,7 @@ export function campaigns(days: SimDay[], rev: DayRevenue[]) {
       if (d.date < c.from || d.date > c.to || (c.weekdayOnly && d.weekend)) continue;
       const r = byDate.get(d.date);
       const perHead = r && r.visitors > 0 ? r.ticketTotal / r.visitors : 0;
-      const k = d.visitors * c.redemption;
+      const k = (r?.visitors ?? d.visitors) * c.redemption;
       redemptions += k;
       revenue += k * perHead * (1 - c.discount);
     }
