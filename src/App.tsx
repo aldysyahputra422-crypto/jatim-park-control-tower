@@ -1,22 +1,46 @@
-import { useHash } from './lib/useHash';
-import { TopNav } from './ui/shell/TopNav';
-import { LivePage } from './ui/live/LivePage';
-import { RevenuePage } from './ui/revenue/RevenuePage';
-import { SettingsPage } from './ui/settings/SettingsPage';
-import { VisitorPage } from './ui/visitor/VisitorPage';
+import { DrawerProvider, AnalyticsProvider, useAnalytics } from './ui/dash/state';
+import { Drawer, FilterBar, Rail } from './ui/dash/Shell';
+import { MetodologiPage } from './ui/pages/Metodologi';
+import { MusimPage } from './ui/pages/Musim';
+import { OperasionalPage } from './ui/pages/Operasional';
+import { PengunjungPage } from './ui/pages/Pengunjung';
+import { PortalPage } from './ui/pages/Portal';
+import { RevenuePage } from './ui/pages/Revenue';
+import { RingkasanPage } from './ui/pages/Ringkasan';
+import { SimulatorPage } from './ui/pages/Simulator';
+import { WahanaPage } from './ui/pages/Wahana';
+
+const ANALYTIC = new Set(['ringkasan', 'pengunjung', 'wahana', 'revenue', 'operasional', 'musim']);
+
+function Layout() {
+  const { route } = useAnalytics();
+  const p = route.page;
+  return (
+    <div className={`app app-light shell page-${p}`}>
+      <Rail page={p} />
+      <div className="shell-main">
+        {ANALYTIC.has(p) && <FilterBar />}
+        {p === 'ringkasan' && <RingkasanPage />}
+        {p === 'pengunjung' && <PengunjungPage />}
+        {p === 'wahana' && <WahanaPage />}
+        {p === 'revenue' && <RevenuePage />}
+        {p === 'operasional' && <OperasionalPage />}
+        {p === 'musim' && <MusimPage />}
+        {p === 'simulator' && <SimulatorPage />}
+        {p === 'portal' && <PortalPage ticket={route.ticket ?? 'JTP1-0412'} />}
+        {p === 'metodologi' && <MetodologiPage />}
+      </div>
+      <Drawer />
+    </div>
+  );
+}
 
 export function App() {
-  const hash = useHash();
-  const visitor = hash.match(/^#\/v\/([A-Za-z0-9-]{3,24})/);
-  const page = visitor ? 'visitor' : hash.startsWith('#/revenue') ? 'revenue' : hash.startsWith('#/settings') ? 'settings' : 'live';
-  const tone = page === 'live' ? 'dark' : 'light';
   return (
-    <div className={`app app-${tone} page-${page}`}>
-      <TopNav hash={visitor ? '#/v' : hash} tone={tone} />
-      {page === 'live' && <LivePage />}
-      {page === 'revenue' && <RevenuePage />}
-      {page === 'settings' && <SettingsPage />}
-      {page === 'visitor' && <VisitorPage ticket={visitor![1]} />}
-    </div>
+    <DrawerProvider>
+      <AnalyticsProvider>
+        <Layout />
+      </AnalyticsProvider>
+    </DrawerProvider>
   );
 }

@@ -1,0 +1,53 @@
+import type { ProvInfo } from './state';
+
+/** Shared provenance descriptors, one per data family (spec 2.4). */
+export const PROV = {
+  annual: { title: 'Pengunjung tahunan JTP1 2018–2023', cls: 'Observasi', grade: 'B', reconstructed: true, sources: ['S01', 'S02'], indicators: ['V1', 'V2', 'V4'] },
+  annualNoRecon: { title: 'Pengunjung tahunan JTP1', cls: 'Observasi', grade: 'B', sources: ['S01', 'S02'], indicators: ['V1', 'V2'] },
+  daily: {
+    title: 'Distribusi pengunjung 2023 tersimulasi',
+    cls: 'Simulasi',
+    sources: ['S01', 'S10', 'S11', 'S12', 'S03', 'S05'],
+    indicators: ['V3', 'T2'],
+    note: 'Total tahunan dikunci ke observasi 737.650; bentuk harian dari kalender, weekend, dan hujan termodelkan.',
+  },
+  projection: { title: 'Proyeksi skenario 2024–2026', cls: 'Simulasi', sources: ['S01', 'S06', 'J4'], indicators: ['V5'], note: 'Skenario, bukan forecast statistik.' },
+  segment: { title: 'Segmen tiket tersimulasi', cls: 'Simulasi', indicators: ['V6'], note: 'Porsi tiket adalah asumsi di Methodology Center.' },
+  bus: { title: 'Rombongan bus (simulator)', cls: 'Simulasi', indicators: ['V10'] },
+  rides: { title: 'Daftar wahana JTP1', cls: 'Observasi', grade: 'A', sources: ['S08', 'S07'], indicators: ['A1'], note: 'Nama wahana: observasi. Zona dan indoor/outdoor: asumsi. Posisi peta: ilustratif.' },
+  zoneAsm: { title: 'Zona usulan & indoor/outdoor', cls: 'Asumsi', sources: ['S08'], indicators: ['A6'] },
+  proxy: {
+    title: 'Pola wahana dari proksi eksternal',
+    cls: 'Proksi',
+    sources: ['S14', 'J1'],
+    indicators: ['A3', 'A4', 'A5', 'A7'],
+    note: 'PortAventura World / Tivoli Gardens. Bukan antrean, utilisasi, atau downtime aktual JTP1.',
+  },
+  riderShare: { title: 'Rider share tersimulasi', cls: 'Simulasi', sources: ['S14'], indicators: ['A2'], note: 'Kapasitas × utilisasi proksi; bukan popularitas aktual.' },
+  price: { title: 'Harga tiket 2026', cls: 'Observasi', grade: 'C', sources: ['S07'], indicators: ['R1', 'R6'] },
+  revenue: {
+    title: 'Revenue tersimulasi · basis harga 2026',
+    cls: 'Simulasi',
+    sources: ['S01', 'S07'],
+    indicators: ['R2', 'R3', 'R4', 'R5'],
+    note: 'Pengunjung tersimulasi 2023 × harga tiket 2026 × indeks harga. Bukan laporan revenue historis 2023.',
+  },
+  dyn: {
+    title: 'Kalkulator benchmark harga dinamis',
+    cls: 'Simulasi',
+    sources: ['J2', 'S07'],
+    indicators: ['R7'],
+    note: '0,5–7,5% adalah potensi kenaikan revenue di industri ski Norwegia (Malasevska dkk.), hanya benchmark literatur; bukan koefisien JTP1 dan bukan kenaikan harga tiket.',
+  },
+  funnel: { title: 'Estimasi partisipasi journey', cls: 'Simulasi', indicators: ['R9'], note: 'Estimasi dari asumsi partisipasi, bukan tracking individu.' },
+  rating: { title: 'Rating publik TripAdvisor (snapshot)', cls: 'Observasi', grade: 'D', sources: ['S09'], indicators: ['C1', 'C2'], note: 'Snapshot n=318; teks ulasan tidak disalin.' },
+  load: { title: 'Beban zona & kapasitas tersimulasi', cls: 'Simulasi', sources: ['S14'], indicators: ['O3', 'O4'], note: 'Dari simulator untuk tanggal simulasi terpilih.' },
+  feedback: { title: 'Feedback portal (simulasi)', cls: 'Simulasi', sources: ['J7', 'J8'], indicators: ['C5', 'C6'], note: 'Masukan dari portal simulasi; dipisah dari ulasan publik.' },
+  calendar: { title: 'Kalender 2023', cls: 'Observasi', grade: 'A', sources: ['S10', 'S11'], indicators: ['T3', 'T4'], note: 'Tanggal: observasi. Efek tiap kategori: asumsi.' },
+  rain: { title: 'Hujan Batu 2023 (reanalysis ERA5)', cls: 'Konteks termodelkan', sources: ['S12'], indicators: ['T5'], note: 'Keluaran model, bukan pengamatan stasiun di JTP1.' },
+  dow: { title: 'Pola hari-dalam-minggu per skenario', cls: 'Asumsi', sources: ['S03', 'S14'], indicators: ['T1'] },
+  rainProxy: { title: 'Hujan vs kunjungan (proksi)', cls: 'Proksi', sources: ['S14', 'J3'], indicators: ['T6'], note: 'Cuaca dataset berada di koordinat Paris, bukan lokasi taman.' },
+  marketing: { title: 'Voucher & Fast-Track tersimulasi', cls: 'Simulasi', sources: ['J1', 'J2'], indicators: ['M1', 'M2'] },
+  sim: { title: 'Simulator Operasional', cls: 'Simulasi', sources: ['S14', 'J1', 'J2'], indicators: ['V11', 'O1', 'O2', 'R8', 'C7', 'O6'] },
+  bmkg: { title: 'Prakiraan cuaca BMKG Kel. Sisir', cls: 'Prakiraan', sources: ['S13'], indicators: ['O5'], note: 'Prakiraan ke depan, bukan kondisi yang sudah terjadi.' },
+} satisfies Record<string, ProvInfo>;

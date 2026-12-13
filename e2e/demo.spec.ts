@@ -2,6 +2,7 @@ import { test, type Locator, type Page } from '@playwright/test';
 
 test.use({
   viewport: { width: 1920, height: 1080 },
+  launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   video: { mode: 'on', size: { width: 1920, height: 1080 } },
 });
 
@@ -57,87 +58,113 @@ async function slide(page: Page, slider: Locator, value: number, max: number) {
   await slider.fill(String(value));
 }
 
+async function scrollTo(page: Page, target: Locator) {
+  await target.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  await page.waitForTimeout(700);
+}
+
 test('demo', async ({ page }) => {
+  test.setTimeout(240_000);
   await installCursor(page);
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
-  await page.goto('/#/live');
+  await page.goto('/#/ringkasan');
   await page.mouse.move(960, 540);
   await page.waitForTimeout(BEAT);
 
-  await caption(page, '1', 'Metrik harian · hari kerja 11.30');
-  await glide(page, page.getByTestId('kpi-revenue'));
+  await caption(page, '1', 'Observasi tahunan JTP1 terpisah dari analisis simulasi');
+  await glide(page, page.getByTestId('kpi-v1'));
   await page.waitForTimeout(BEAT);
-  await glide(page, page.getByTestId('kpi-percapita'));
+  await glide(page, page.getByTestId('panel-V1-V4'));
   await page.waitForTimeout(BEAT);
-  await glide(page, page.getByTestId('ride-matrix'));
-  await page.waitForTimeout(BEAT);
+  await caption(page, '1', 'Setiap angka membawa kelas data · klik untuk sumber dan metodologi');
+  await tap(page, page.getByTestId('kpi-v1').getByTestId('prov-chip'));
+  await page.waitForTimeout(BEAT * 2);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
 
-  await caption(page, '2', 'Simulasi cuaca Kota Batu');
+  await caption(page, '2', 'Cross-filter: klik bulan Juli');
+  const bars = page.getByTestId('panel-V3').locator('.recharts-bar-rectangle');
+  await scrollTo(page, page.getByTestId('panel-V3'));
+  await tap(page, bars.nth(6));
+  await page.waitForTimeout(BEAT);
+  await glide(page, page.getByTestId('kpi-sim-visitors'));
+  await page.waitForTimeout(BEAT);
+  await tap(page, page.getByTestId('xfilter-month'));
+  await page.waitForTimeout(600);
+
+  await caption(page, '3', 'Filter global: weekend · tersimpan di URL');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await page.waitForTimeout(500);
+  await tap(page, page.getByTestId('f-tags').locator('summary'));
+  await tap(page, page.getByTestId('f-tags-weekend'));
+  await page.keyboard.press('Escape');
+  await page.mouse.click(1500, 400);
+  await page.waitForTimeout(BEAT);
+  await tap(page, page.getByTestId('nav-pengunjung'));
+  await page.waitForTimeout(BEAT);
+  await scrollTo(page, page.getByTestId('table-harian'));
+  await caption(page, '3', 'Drill-through: buka tanggal di Simulator Operasional');
+  await tap(page, page.getByTestId('table-harian').locator('tbody tr').nth(2));
+  await page.waitForTimeout(BEAT * 1.5);
+
+  await caption(page, '4', 'Simulator Operasional · citra satelit Esri · posisi ilustratif');
+  await page.waitForTimeout(BEAT * 1.5);
   const weather = page.getByTestId('weather-slider');
   await glide(page, weather);
-  await slide(page, weather, 1, 2);
-  await page.waitForTimeout(BEAT * 1.5);
   await slide(page, weather, 2, 2);
-  await caption(page, '2', 'Hujan deras · wahana outdoor tutup');
-  await page.waitForTimeout(BEAT);
-  await glide(page, page.getByTestId('pin-waterboom'));
+  await caption(page, '4', 'Skenario hujan deras · wahana outdoor tutup');
   await page.waitForTimeout(BEAT);
   await glide(page, page.getByTestId('kpi-risk'));
-  await page.waitForTimeout(BEAT * 1.5);
-
-  await caption(page, '3', 'Eksekusi aksi: alihkan pengunjung ke indoor');
-  await glide(page, page.getByTestId('top-action-title'));
   await page.waitForTimeout(BEAT);
   await tap(page, page.getByTestId('execute-top'));
-  await page.waitForTimeout(BEAT);
-  await glide(page, page.getByTestId('kpi-risk'));
-  await page.waitForTimeout(BEAT);
-
-  const flash = page.getByRole('button', { name: /Flash Voucher F&B/ }).first();
-  if (await flash.count()) {
-    await caption(page, '3', 'Aktifkan Flash Voucher F&B');
-    await tap(page, flash);
-    await page.waitForTimeout(BEAT);
-  }
-
-  await caption(page, '4', 'Rombongan bus wisata datang');
-  const add = page.getByTestId('bus-add');
-  for (let i = 0; i < 3; i++) {
-    await tap(page, add);
-    await page.waitForTimeout(500);
-  }
-  await page.waitForTimeout(BEAT);
-
-  await caption(page, '5', 'Portal pengunjung · scan QR tiket');
-  await tap(page, page.getByRole('tab', { name: 'Pengunjung' }));
-  await page.waitForTimeout(BEAT);
-  await caption(page, '5', 'Portal pengunjung · rute tersepi');
-  await glide(page, page.getByTestId('itinerary'));
-  await page.waitForTimeout(BEAT);
-  const claim = page.getByTestId('claim-voucher');
-  if (await claim.count()) {
-    await caption(page, '5', 'Klaim Flash Voucher F&B');
-    await tap(page, claim);
-    await page.waitForTimeout(BEAT);
-  }
-  await caption(page, '6', 'Keluhan antrean → e-voucher pemulihan');
-  await tap(page, page.getByTestId('feedback-queue'));
   await page.waitForTimeout(BEAT * 1.5);
-  await glide(page, page.getByTestId('recovery-voucher'));
+
+  await caption(page, '5', 'Wahana · pola dari proksi eksternal, bukan pengukuran JTP1');
+  await tap(page, page.getByTestId('nav-wahana'));
+  await page.waitForTimeout(BEAT);
+  await tap(page, page.getByTestId('table-wahana').getByText('Waterboom'));
+  await page.waitForTimeout(BEAT * 1.5);
+  await scrollTo(page, page.getByTestId('panel-A4'));
   await page.waitForTimeout(BEAT);
 
-  await caption(page, '7', 'Revenue & Buku Aksi');
-  await tap(page, page.getByRole('tab', { name: 'Revenue' }));
+  await caption(page, '6', 'Revenue tersimulasi · basis harga 2026');
+  await tap(page, page.getByTestId('nav-revenue'));
   await page.waitForTimeout(BEAT);
-  await glide(page, page.getByTestId('velocity'));
+  await glide(page, page.getByTestId('revenue-banner'));
   await page.waitForTimeout(BEAT);
-  await page.mouse.wheel(0, 700);
-  await page.waitForTimeout(600);
-  await glide(page, page.getByTestId('ledger'));
+  await scrollTo(page, page.getByTestId('dyn-delta'));
+  await caption(page, '6', 'Harga dinamis: benchmark literatur 0,5–7,5%, uplift = asumsi');
+  await glide(page, page.getByTestId('dyn-delta'));
+  await page.waitForTimeout(BEAT * 1.5);
+
+  await caption(page, '7', 'Kalender 2023: kategori asli vs kategori model');
+  await tap(page, page.getByTestId('nav-musim'));
   await page.waitForTimeout(BEAT * 2);
 
-  await caption(page, '8', 'Kembali ke Live');
-  await tap(page, page.getByRole('tab', { name: 'Live' }));
+  await caption(page, '8', 'Methodology Center · preset dan riwayat parameter');
+  await tap(page, page.getByTestId('nav-metodologi'));
+  await page.waitForTimeout(BEAT);
+  await tap(page, page.getByTestId('preset-tajam'));
+  await page.waitForTimeout(BEAT);
+  const price = page.getByTestId('param-input-priceIndex');
+  await glide(page, price);
+  await price.fill('1.1');
+  await price.press('Enter');
+  await page.waitForTimeout(600);
+  await scrollTo(page, page.getByTestId('param-history'));
+  await page.waitForTimeout(BEAT);
+  await tap(page, page.getByTestId('reset-all'));
+  await page.waitForTimeout(BEAT);
+
+  await caption(page, '9', 'Validasi: total 737.650 tiap preset · 365 hari · provenance');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await tap(page, page.getByTestId('mtab-validasi'));
+  await page.waitForTimeout(BEAT * 2);
+  await caption(page, '9', 'Status akses sumber dan lisensi citra Esri');
+  await tap(page, page.getByTestId('mtab-sumber'));
+  await page.waitForTimeout(BEAT * 2);
+  await tap(page, page.getByTestId('mtab-indikator'));
+  await caption(page, '9', '54 indikator: 18 ada · 27 baru · 9 pending tanpa angka karangan');
   await page.waitForTimeout(BEAT * 2);
 });
