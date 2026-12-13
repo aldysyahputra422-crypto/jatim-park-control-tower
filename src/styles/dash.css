@@ -887,3 +887,10 @@ body { background: var(--bg); }
   .brief-wrap { padding: 0; overflow: visible; }
   .brief-sheet { box-shadow: none; border-radius: 0; margin: 0; }
 }
+
+/* External-proxy panels */
+.survey-gender { display: grid; gap: 12px; margin-bottom: 12px; }
+.survey-gender small { display: block; margin-bottom: 6px; font-size: 11.5px; }
+.aspect-bars { display: grid; gap: 12px; padding-top: 4px; }
+.aspect-row { display: grid; grid-template-columns: 110px 1fr 56px; gap: 12px; align-items: center; font-size: 13px; color: var(--text-2); }
+.aspect-row b { text-align: right; color: var(--text); }

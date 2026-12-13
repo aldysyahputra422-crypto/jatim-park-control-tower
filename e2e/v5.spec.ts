@@ -98,3 +98,23 @@ test('executive brief follows filters, exports PNG and prints to one A4 page', a
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+test('external proxies sit beside locked panels without unlocking them', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/pengunjung');
+  for (const id of ['V7', 'V8', 'V9']) await expect(page.getByTestId(`pending-${id}`)).toBeVisible();
+  await expect(page.getByTestId('proxy-V7')).toContainText('Survei 2016 (n=105)');
+  await expect(page.getByTestId('proxy-V7').locator('[data-cls], .prov-chip, button').first()).toBeVisible();
+  await expect(page.getByTestId('proxy-V9-ring')).toContainText('90,0%');
+  await page.goto('/#/revenue');
+  await expect(page.getByTestId('pending-R10')).toBeVisible();
+  await expect(page.getByTestId('proxy-ancol')).toContainText('Ancol 2023');
+  await expect(page.getByTestId('proxy-ancol')).toContainText('Simulasi · basis harga 2026');
+  await page.goto('/#/revenue?sim=0');
+  await expect(page.getByTestId('proxy-ancol')).not.toContainText('Simulasi · basis harga 2026');
+  await page.goto('/#/operasional');
+  await expect(page.getByTestId('pending-C4')).toBeVisible();
+  await expect(page.getByTestId('proxy-C5-bars')).toContainText('Atraksi');
+  expect(errors).toEqual([]);
+});

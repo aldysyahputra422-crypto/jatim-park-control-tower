@@ -10,6 +10,7 @@ import { AXIS, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
 import { ParamControl } from '../dash/ParamControl';
 import { PROV } from '../dash/prov';
 import { PageHead } from '../dash/Shell';
+import { AncolBenchmarkPanel } from './ProxyPanels';
 import { useAnalytics } from '../dash/state';
 
 const REV_USES = [...DAILY_DIMS, 'ticket'] as const;
@@ -56,6 +57,7 @@ export function RevenuePage() {
           <p className="muted small">* Harga hari libur nasional, cuti bersama, libur sekolah, Lebaran, dan Nataru disamakan dengan harga weekend (keputusan D7, asumsi). Ramadan memakai harga hari biasa.</p>
         </Panel>
         <Pending id="R10" span={2} />
+        <AncolBenchmarkPanel simTicketPerCapita={f.showSim && dailyOk && revSum.visitors > 0 ? revSum.ticketTotal / revSum.visitors : null} />
       </Block>
 
       <Block kind="sim" title="Revenue tersimulasi · basis harga 2026" hint="Setiap angka di blok ini = pengunjung tersimulasi 2023 × harga 2026 × indeks harga × asumsi mix dan belanja.">

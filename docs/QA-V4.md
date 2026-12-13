@@ -68,3 +68,10 @@ Tanggal: 2026-12-13. Branch `devin/1797152000-control-tower-v4`, ditumpuk di ata
 - Logo dan peta resmi JTP dipakai atas keputusan pemilik project (studi kasus non-komersial, dengan kredit dan keterangan tidak berafiliasi); izin tertulis tidak ada. Posisi pin di peta ditempatkan manual dan berlabel ilustratif. Foto 4 coaster dan Sky Ride belum ada; wahana itu tidak diberi foto pengganti (lihat `ASSET-REQUIREMENTS.md`).
 - Data aktual unggahan tidak diverifikasi asal-usulnya; akurasi hanya bermakna bila datanya benar-benar data harian JTP1.
 - Bundle JS utama ±970 kB (MapLibre terpisah); belum dipecah per rute.
+
+
+## Bahasa manajer dan proksi eksternal
+
+- Istilah teknis di label diganti istilah awam: P90 → antrean jam padat, utilisasi → keterisian kapasitas, downtime → waktu tutup, rider share → porsi penumpang, MAPE/WAPE/bias/RMSE → rata-rata meleset per hari / meleset dari total / arah meleset / selisih tipikal. Definisi teknis tetap ada di tooltip ⓘ dan Metodologi.
+- Panel proksi baru (S21–S24) di samping slot Pending: lihat `docs/EXTERNAL-PROXIES.md`. Kesembilan indikator tetap Pending.
+- Uji: `src/analytics/externalProxies.test.ts` (frekuensi = n, aritmetika Ancol, kelas Proksi, 9 Pending tetap) dan e2e `external proxies sit beside locked panels without unlocking them`.

@@ -100,7 +100,7 @@ export function AntreanPage() {
                   <i className="p90" style={{ width: `${(s.p90Wait / maxP90) * 100}%`, background: i < 3 ? UI.orange : UI.muted }} />
                   <i className="avg" style={{ width: `${(s.avgWait / maxP90) * 100}%` }} />
                 </div>
-                <b className="num">{n0(s.p90Wait)}′</b>
+                <b className="num">{n0(s.p90Wait)} mnt</b>
               </div>
             ))}
           </div>

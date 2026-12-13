@@ -17,6 +17,7 @@ import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
 import { useActuals } from '../../analytics/actualStore';
+import { RevisitPanel, SurveyProfilePanel } from './ProxyPanels';
 
 type Gran = 'harian' | 'mingguan' | 'bulanan';
 
@@ -314,10 +315,12 @@ export function PengunjungPage() {
         )}
       </Block>
 
-      <Block kind="pending" title="Profil pengunjung" hint="Tidak ada sumber publik. Panel tetap ada sampai datanya tersedia.">
+      <Block kind="pending" title="Profil pengunjung" hint="Data POS/CRM pengelola tidak publik, jadi panel terkunci tetap ada. Survei akademik di sampingnya hanya gambaran kasar (Proksi eksternal).">
         <Pending id="V7" />
         <Pending id="V8" />
         <Pending id="V9" />
+        <SurveyProfilePanel />
+        <RevisitPanel />
       </Block>
     </main>
   );

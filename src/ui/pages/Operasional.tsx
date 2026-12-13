@@ -11,6 +11,7 @@ import { AXIS, CLASS_COLOR, GRID, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
+import { ReviewAspectsPanel } from './ProxyPanels';
 import { useAnalytics } from '../dash/state';
 
 const TOPIC = { antrean: 'Antrean terlalu lama', puas: 'Puas', kebersihan: 'Kebersihan' } as const;
@@ -55,6 +56,7 @@ export function OperasionalPage() {
         </Panel>
         <Pending id="C3" />
         <Pending id="C4" />
+        <ReviewAspectsPanel />
       </Block>
 
       <Block kind="sim" title={`Operasional tersimulasi · ${dateLabel(scenario.date)}, s.d. ${slotLabel(scenario.slot)}`} hint="Dari Simulator Operasional untuk tanggal simulasi terpilih. Ubah tanggal, cuaca, dan aksi di halaman simulator.">
