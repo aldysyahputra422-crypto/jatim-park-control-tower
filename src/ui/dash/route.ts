@@ -11,6 +11,7 @@ export interface Route {
 }
 
 const ALIASES: Record<string, Page> = { live: 'simulator', settings: 'metodologi', overview: 'ringkasan', finance: 'keuangan', queue: 'antrean', weather: 'cuaca', monitoring: 'metodologi' };
+const ALIAS_SUB: Record<string, string> = { monitoring: 'monitoring' };
 export const PAGES: Page[] = ['ringkasan', 'revenue', 'keuangan', 'pengunjung', 'musim', 'wahana', 'antrean', 'operasional', 'cuaca', 'simulator', 'portal', 'metodologi'];
 
 export function parseRoute(hash: string): Route {
@@ -19,7 +20,7 @@ export function parseRoute(hash: string): Route {
   const [head = '', sub = ''] = path.split('/');
   if (head === 'v') return { page: 'portal', sub: '', ticket: /^[A-Za-z0-9-]{3,24}$/.test(sub) ? sub : 'JTP1-0412', query };
   const page = (ALIASES[head] ?? (PAGES.includes(head as Page) ? head : 'ringkasan')) as Page;
-  return { page, sub, query };
+  return { page, sub: sub || (ALIAS_SUB[head] ?? ''), query };
 }
 
 export function href(page: Page, query: string, sub = ''): string {
