@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Tooltip, XAxis, YAxis } from 'recharts';
 import { CATEGORY_LABEL, type Category } from '../../analytics/calendar';
-import { byCategory, byDow, calendarCounts, matchesTag, MONTHS } from '../../analytics/filters';
+import { byCategory, byDow, calendarCounts, MONTHS } from '../../analytics/filters';
 import { RAIN_BINS, RAIN_BINS_NOTE } from '../../analytics/proxy';
 import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
@@ -23,9 +23,13 @@ export function MusimPage() {
     const per = (Object.keys(presetYears) as PresetId[]).map((id) => byDow(presetYears[id].filter((d) => shown.has(d.date))));
     return per[0].map((r, i) => ({ label: r.label, datar: per[0][i].avg, moderat: per[1][i].avg, tajam: per[2][i].avg }));
   }, [presetYears, days]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ordinaryWeekdays = days.filter((d) => matchesTag(d, 'biasa'));
-  const cats = byCategory(days).map((c) =>
-    c.category === 'biasa' ? { ...c, label: 'Hari kerja biasa', days: ordinaryWeekdays.length, visitors: ordinaryWeekdays.reduce((n, d) => n + d.visitors, 0), avg: ordinaryWeekdays.length ? ordinaryWeekdays.reduce((n, d) => n + d.visitors, 0) / ordinaryWeekdays.length : 0 } : c,
+  const ordinary = (weekend: boolean, label: string) => {
+    const ds = days.filter((d) => d.category === 'biasa' && d.weekend === weekend);
+    const visitors = ds.reduce((n, d) => n + d.visitors, 0);
+    return { category: 'biasa' as const, weekend, label, days: ds.length, visitors, avg: ds.length ? visitors / ds.length : 0 };
+  };
+  const cats = byCategory(days).flatMap((c) =>
+    c.category === 'biasa' ? [ordinary(false, 'Hari kerja biasa'), ordinary(true, 'Weekend biasa')] : [{ ...c, weekend: false }],
   );
   const rainMonths = MONTHS.map((label, i) => {
     const ds = year.filter((d) => d.month === i + 1);
@@ -168,7 +172,7 @@ export function MusimPage() {
                 </BarChart>
               </ChartBox>
             </Panel>
-            <Panel title="Rata-rata per kategori model" ind={['T2', 'T4']} prov={PROV.daily} uses={DAILY_DIMS} span={2} note="Klik batang untuk memfilter kategori (dasar: kategori model).">
+            <Panel title="Rata-rata per kategori model" ind={['T2', 'T4']} prov={PROV.daily} uses={DAILY_DIMS} span={2} note="Klik batang untuk memfilter kategori (dasar: kategori model). Weekend biasa tidak punya filter sendiri; pakai filter Weekend.">
               <ChartBox height={220} label="Rata-rata pengunjung tersimulasi per kategori model">
                 <BarChart
                   data={cats}
@@ -179,11 +183,11 @@ export function MusimPage() {
                   <YAxis {...AXIS} width={44} />
                   <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Rata-rata/hari (S)']} />
                   <Bar dataKey="avg" radius={[4, 4, 0, 0]} isAnimationActive={false} cursor="pointer" onClick={(_, i) => {
-                    const c = cats[i].category;
-                    setFilters({ tags: [c], tagBasis: 'model' });
+                    const c = cats[i];
+                    if (!(c.category === 'biasa' && c.weekend)) setFilters({ tags: [c.category], tagBasis: 'model' });
                   }}>
                     {cats.map((c) => (
-                      <Cell key={c.category} fill={CLASS_COLOR.Simulasi} fillOpacity={c.category === 'biasa' ? 0.45 : 1} />
+                      <Cell key={c.label} fill={CLASS_COLOR.Simulasi} fillOpacity={c.category === 'biasa' ? 0.45 : 1} />
                     ))}
                   </Bar>
                 </BarChart>
