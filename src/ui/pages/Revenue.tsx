@@ -15,7 +15,7 @@ import { useAnalytics } from '../dash/state';
 const REV_USES = [...DAILY_DIMS, 'ticket'] as const;
 
 export function RevenuePage() {
-  const { rev, revSum, days, dailyOk } = useAnalytics();
+  const { rev, revSum, days, dailyOk, filters: f } = useAnalytics();
   const { scenario } = useStore();
   const p = scenario.params;
   const monthly = MONTHS.map((label, i) => {
@@ -44,7 +44,7 @@ export function RevenuePage() {
             name="harga-tiket-2026"
             title="Harga tiket JTP1 2026"
             prov={PROV.price}
-            rows={TICKETS}
+            rows={TICKETS.filter((t) => f.tickets.length === 0 || f.tickets.includes(t.id))}
             rowKey={(t) => t.id}
             searchable={false}
             columns={[
