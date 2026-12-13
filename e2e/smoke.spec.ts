@@ -19,13 +19,13 @@ test('live: rain closes outdoor rides and the top action lowers Revenue at Risk'
   const errors = trackErrors(page);
   await page.goto('/#/live');
   await expect(page.getByTestId('kpi-active')).toBeVisible();
-  await expect(page.getByTestId('pin-superman')).toHaveAttribute('data-status', /green|yellow|red/);
+  await expect(page.getByTestId('ride-superman')).toHaveAttribute('data-status', /green|yellow|red/);
 
   await page.getByTestId('weather-slider').fill('2');
   for (const id of ['superman', 'gatotkaca', 'himalaya', 'waterboom', 'skyride']) {
-    await expect(page.getByTestId(`pin-${id}`)).toHaveAttribute('data-status', 'black');
+    await expect(page.getByTestId(`ride-${id}`)).toHaveAttribute('data-status', 'black');
   }
-  await expect(page.getByTestId('pin-science')).not.toHaveAttribute('data-status', 'black');
+  await expect(page.getByTestId('ride-science')).not.toHaveAttribute('data-status', 'black');
 
   const riskText = async () => (await page.getByTestId('kpi-risk').locator('.stat-value').innerText()).trim();
   const before = await riskText();
@@ -33,8 +33,8 @@ test('live: rain closes outdoor rides and the top action lowers Revenue at Risk'
   await page.getByTestId('execute-top').click();
   await expect.poll(riskText).not.toBe(before);
 
-  await page.goto('/#/revenue');
-  await expect(page.getByTestId('ledger-aksi')).toHaveCount(1);
+  await page.goto('/#/operasional');
+  await expect(page.getByTestId('table-buku-aksi')).toContainText('Alihkan');
   expect(errors).toEqual([]);
 });
 
@@ -50,14 +50,15 @@ test('visitor: queue complaint issues a recovery e-voucher; tabs stay in sync', 
 
   await visitor.getByTestId('feedback-queue').click();
   await expect(visitor.getByTestId('recovery-voucher')).toContainText('SR-');
-  await page.goto('/#/revenue');
-  await expect(page.getByTestId('ledger-pemulihan')).toHaveCount(1);
+  await page.goto('/#/operasional');
+  await expect(page.getByTestId('table-feedback-portal')).toContainText('SR-');
+  await expect(page.getByTestId('kpi-c5')).toContainText('1');
   expect(errors).toEqual([]);
 });
 
 test('mobile: no horizontal overflow on any screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const hash of ['#/live', '#/revenue', '#/v/JTP1-0412', '#/settings']) {
+  for (const hash of ['#/live', '#/revenue', '#/v/JTP1-0412', '#/settings', '#/ringkasan']) {
     await page.goto(`/${hash}`);
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

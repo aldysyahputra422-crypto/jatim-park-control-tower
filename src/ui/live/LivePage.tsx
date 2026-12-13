@@ -17,7 +17,7 @@ function useExecute() {
   return (r: Recommendation) => dispatch({ type: 'action_executed', action: r.action, target: r.target });
 }
 
-function ActionCard() {
+export function ActionCard() {
   const { recs } = useStore();
   const execute = useExecute();
   const [top, ...rest] = recs;
@@ -55,7 +55,7 @@ function ActionCard() {
   );
 }
 
-function Kpis() {
+export function Kpis() {
   const { day } = useStore();
   const c = day.current;
   const perCapita = c.cumVisitors > 0 ? c.cumRevenue / c.cumVisitors : 0;
@@ -99,7 +99,7 @@ function RideRow({ st, rec }: { st: RideState; rec?: Recommendation }) {
   );
 }
 
-function RideMatrix() {
+export function RideMatrix() {
   const { day, recs } = useStore();
   const recFor = (st: RideState) => {
     const ride = RIDES.find((r) => r.id === st.id)!;
@@ -121,7 +121,7 @@ function RideMatrix() {
   );
 }
 
-function Dock() {
+export function Dock() {
   const { scenario, day, dispatch } = useStore();
   const weather = day.current.weather;
   const buses = busesToday(scenario);

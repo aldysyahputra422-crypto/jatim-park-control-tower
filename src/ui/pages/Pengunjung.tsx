@@ -1,0 +1,240 @@
+import { useMemo, useState } from 'react';
+import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
+import { CATEGORY_LABEL } from '../../analytics/calendar';
+import type { SimDay } from '../../analytics/distribution';
+import { DOW, MONTHS } from '../../analytics/filters';
+import { FORECAST_REQUIREMENTS, yoy } from '../../analytics/projection';
+import { TICKETS } from '../../data/park';
+import { slotLabel } from '../../engine/clock';
+import { useStore } from '../../state/store';
+import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
+import { dateLabel, n0, n1, pctSigned } from '../dash/format';
+import { Icon } from '../dash/icons';
+import { Block, DAILY_DIMS, DataTable, Empty, Panel, Pending, Seg } from '../dash/kit';
+import { AXIS, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
+import { PROV } from '../dash/prov';
+import { href } from '../dash/route';
+import { PageHead } from '../dash/Shell';
+import { useAnalytics } from '../dash/state';
+
+type Gran = 'harian' | 'mingguan' | 'bulanan';
+
+function weekOf(date: string) {
+  return Math.floor((Date.parse(date) - Date.parse('2023-01-01')) / 86_400_000 / 7) + 1;
+}
+
+/** Aggregates the active-parameter series and the Datar–Tajam band over the same filtered dates. */
+function series(days: SimDay[], presetYears: Record<'datar' | 'moderat' | 'tajam', SimDay[]>, gran: Gran) {
+  const keyOf = (d: SimDay) => (gran === 'harian' ? d.date : gran === 'mingguan' ? `M${String(weekOf(d.date)).padStart(2, '0')}` : MONTHS[d.month - 1]);
+  const idx = new Map(presetYears.datar.map((d, i) => [d.date, i]));
+  const rows = new Map<string, { key: string; v: number; datar: number; tajam: number; moderat: number }>();
+  for (const d of days) {
+    const k = keyOf(d);
+    const i = idx.get(d.date)!;
+    const r = rows.get(k) ?? { key: k, v: 0, datar: 0, tajam: 0, moderat: 0 };
+    r.v += d.visitors;
+    r.datar += presetYears.datar[i].visitors;
+    r.moderat += presetYears.moderat[i].visitors;
+    r.tajam += presetYears.tajam[i].visitors;
+    rows.set(k, r);
+  }
+  return [...rows.values()].map((r) => ({ ...r, band: [Math.min(r.datar, r.tajam, r.moderat), Math.max(r.datar, r.tajam, r.moderat)] as [number, number] }));
+}
+
+export function PengunjungPage() {
+  const { days, presetYears, dailyOk, filters: f, proj, rev, query } = useAnalytics();
+  const { scenario, dispatch } = useStore();
+  const [gran, setGran] = useState<Gran>('bulanan');
+  const data = useMemo(() => series(days, presetYears, gran), [days, presetYears, gran]);
+  const segments = useMemo(
+    () =>
+      MONTHS.map((label, i) => {
+        const rows = rev.filter((r) => Number(r.date.slice(5, 7)) === i + 1);
+        return { label, ...Object.fromEntries(TICKETS.map((t) => [t.id, Math.round(rows.reduce((n, r) => n + r.counts[t.id], 0))])) };
+      }).filter((_, i) => days.some((d) => d.month === i + 1)),
+    [rev, days],
+  );
+  const openSim = (d: SimDay) => {
+    dispatch({ type: 'sim_date_set', date: d.date });
+    window.location.hash = href('simulator', query).slice(1);
+  };
+  const buses = scenario.buses;
+
+  return (
+    <main className="page">
+      <PageHead page="pengunjung" />
+      <Block kind="obs" title="Observasi tahunan" hint="Total tahunan JTP1 (BPS via S01). 2018 terekonstruksi.">
+        <Panel title="Pengunjung & pertumbuhan YoY" ind={['V1', 'V2']} prov={PROV.annual} uses={['year']} span={2}>
+          <DataTable
+            name="pengunjung-tahunan"
+            title="Pengunjung tahunan JTP1 (observasi)"
+            prov={PROV.annual}
+            rows={yoy().filter((r) => r.year >= f.yearFrom && r.year <= f.yearTo)}
+            rowKey={(r) => String(r.year)}
+            rowClass={(r) => (r.reconstructed ? 'Observasi · B · terekonstruksi' : 'Observasi · B')}
+            searchable={false}
+            columns={[
+              { key: 'year', label: 'Tahun', value: (r) => r.year },
+              { key: 'visitors', label: 'Pengunjung', num: true, value: (r) => r.visitors, render: (r) => n0(r.visitors) },
+              { key: 'change', label: 'YoY', num: true, value: (r) => (r.change === null ? null : Math.round(r.change * 1000) / 10), render: (r) => (r.change === null ? '–' : pctSigned(r.change)) },
+              { key: 'status', label: 'Status', value: (r) => (r.reconstructed ? 'Terekonstruksi dari "403,96"' : 'Observasi'), render: (r) => (r.reconstructed ? <span className="tagx warn">Terekonstruksi</span> : <span className="tagx">Observasi</span>) },
+            ]}
+          />
+        </Panel>
+        <Panel title="Proyeksi skenario 2024–2026" ind={['V5']} prov={[PROV.annual, PROV.projection]} uses={[]} span={2} note="Garis padat = observasi. Garis putus = skenario (parameter di Methodology Center).">
+          <ChartBox height={230} label="Observasi tahunan dan tiga skenario proyeksi">
+            <LineChart data={proj} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="year" {...AXIS} />
+              <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
+              <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
+              <Line dataKey="observed" name="Observasi" stroke={CLASS_COLOR.Observasi} strokeWidth={2.5} isAnimationActive={false} dot={{ r: 3 }} connectNulls={false} />
+              <Line dataKey="turun" name="Skenario turun" stroke="#ef4444" strokeDasharray="5 4" isAnimationActive={false} dot={false} />
+              <Line dataKey="datar" name="Skenario datar" stroke="#94a3b8" strokeDasharray="5 4" isAnimationActive={false} dot={false} />
+              <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />
+            </LineChart>
+          </ChartBox>
+          <Legend2
+            items={[
+              { color: CLASS_COLOR.Observasi, label: 'Observasi' },
+              { color: '#ef4444', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
+              { color: '#94a3b8', label: 'Datar', dashed: true },
+              { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
+            ]}
+          />
+          <div className="locked" data-testid="forecast-locked">
+            <Icon name="lock" size={15} />
+            <div>
+              <b>Forecast statistik: terkunci</b>
+              <p>Dibuka setelah syarat berikut terpenuhi. MAPE dari penelitian lain tidak dipakai sebagai akurasi dashboard.</p>
+              <ul>
+                {FORECAST_REQUIREMENTS.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Panel>
+      </Block>
+
+      <Block kind="sim" title="Distribusi pengunjung 2023 tersimulasi" hint="w = B·E·R, total dikunci 737.650 dengan largest-remainder. Pita = rentang preset Datar–Tajam pada tanggal yang sama.">
+        {!dailyOk ? (
+          <div className="span-4">
+            <Empty>Data harian hanya ada untuk 2023. Perluas filter tahun sampai 2023.</Empty>
+          </div>
+        ) : (
+          <>
+            <Panel
+              title="Pengunjung tersimulasi"
+              ind={['V3']}
+              prov={PROV.daily}
+              uses={DAILY_DIMS}
+              span={4}
+              actions={
+                <Seg<Gran>
+                  label="Granularitas"
+                  testId="gran"
+                  value={gran}
+                  onChange={setGran}
+                  options={[
+                    { v: 'harian', l: 'Harian' },
+                    { v: 'mingguan', l: 'Mingguan' },
+                    { v: 'bulanan', l: 'Bulanan' },
+                  ]}
+                />
+              }
+            >
+              <ChartBox height={260} label="Pengunjung tersimulasi dengan pita skenario">
+                <ComposedChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
+                  <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
+                  <Tooltip {...tooltipStyle} formatter={(v, name) => [Array.isArray(v) ? `${n0(Number(v[0]))}–${n0(Number(v[1]))}` : n0(Number(v)), String(name)]} />
+                  <Area dataKey="band" name="Rentang Datar–Tajam" fill="#c7d3fb" stroke="none" fillOpacity={0.6} isAnimationActive={false} />
+                  <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
+                </ComposedChart>
+              </ChartBox>
+              <Legend2
+                items={[
+                  { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif' },
+                  { color: '#c7d3fb', label: 'Rentang preset Datar–Tajam', band: true },
+                ]}
+              />
+            </Panel>
+            <Panel title="Segmen tiket tersimulasi per bulan" ind={['V6']} prov={PROV.segment} uses={[...DAILY_DIMS, 'ticket']} span={2}>
+              <ChartBox height={240} label="Batang bertumpuk segmen tiket per bulan">
+                <BarChart data={segments} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="label" {...AXIS} />
+                  <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
+                  <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+                  {TICKETS.map((t, i) => (
+                    <Bar key={t.id} dataKey={t.id} name={t.short} stackId="s" fill={SERIES[i]} isAnimationActive={false} />
+                  ))}
+                </BarChart>
+              </ChartBox>
+            </Panel>
+            <Panel title="Rombongan bus di simulator" ind={['V10']} prov={PROV.bus} uses={[]} span={2} note={`Tanggal simulator ${dateLabel(scenario.date)} · ${n0(scenario.dayVisitors)} pengunjung tersimulasi`}>
+              {buses.length === 0 ? (
+                <Empty>
+                  Belum ada bus. Tambahkan di <a href={href('simulator', query)}>Simulator Operasional</a>.
+                </Empty>
+              ) : (
+                <div className="tscroll">
+                  <table className="dt compact" data-testid="bus-table">
+                    <thead>
+                      <tr>
+                        <th>Jam tiba</th>
+                        <th className="num">Bus</th>
+                        <th className="num">Orang</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {buses.map((b, i) => (
+                        <tr key={i}>
+                          <td className="num">{slotLabel(b.at)}</td>
+                          <td className="num">{b.count}</td>
+                          <td className="num">{n0(b.count * scenario.settings.busSize)}</td>
+                          <td>{b.cancelledAt !== undefined ? `Dibatalkan ${slotLabel(b.cancelledAt)}` : 'Tiba'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+            <Panel title="Tabel harian tersimulasi" ind={['V3', 'T3']} prov={PROV.daily} uses={DAILY_DIMS} span={4} note="Klik baris untuk membuka tanggal itu di Simulator Operasional (drill-through).">
+              <DataTable
+                name="harian-2023"
+                title="Pengunjung harian 2023 tersimulasi"
+                prov={PROV.daily}
+                rows={days}
+                rowKey={(d) => d.date}
+                onRow={openSim}
+                testId="table-harian"
+                columns={[
+                  { key: 'date', label: 'Tanggal', value: (d) => d.date },
+                  { key: 'dow', label: 'Hari', value: (d) => DOW[d.dow] },
+                  { key: 'calendar', label: 'Kategori kalender asli', value: (d) => d.calendar.map((c) => CATEGORY_LABEL[c]).join(' + ') },
+                  { key: 'model', label: 'Kategori model', value: (d) => CATEGORY_LABEL[d.category] },
+                  { key: 'rain', label: 'Hujan 08–16 (mm, K)', num: true, value: (d) => d.rainMm, render: (d) => n1(d.rainMm) },
+                  { key: 'w', label: 'B·E·R', num: true, value: (d) => Math.round(d.weight * 1000) / 1000, render: (d) => `${n1(d.b)}·${n1(d.e)}·${n1(d.r)}` },
+                  { key: 'price', label: 'Tipe harga', value: (d) => (d.priceType === 'weekend' ? 'Weekend/libur' : 'Weekday') },
+                  { key: 'visitors', label: 'Pengunjung (S)', num: true, value: (d) => d.visitors, render: (d) => n0(d.visitors) },
+                ]}
+              />
+            </Panel>
+          </>
+        )}
+      </Block>
+
+      <Block kind="pending" title="Profil pengunjung" hint="Tidak ada sumber publik. Panel tetap ada sampai datanya tersedia.">
+        <Pending id="V7" />
+        <Pending id="V8" />
+        <Pending id="V9" />
+      </Block>
+    </main>
+  );
+}
