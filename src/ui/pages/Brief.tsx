@@ -52,11 +52,11 @@ function Tag({ cls, text }: { cls: DataClass; text?: string }) {
 }
 
 export function BriefPage() {
-  const { filters: f, days, year, revSum, stats, dailyOk, query } = useAnalytics();
+  const { filters: f, days, revSum, stats, dailyOk, query } = useAnalytics();
   const actuals = useActuals();
   const sheet = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<'idle' | 'png' | 'error'>('idle');
-  const acc = actuals ? compareToSim(actuals.rows, year) : null;
+  const acc = actuals ? compareToSim(actuals.rows, days) : null;
   const showSim = f.showSim && dailyOk;
 
   const y23 = ANNUAL_VISITORS.find((o) => o.year === 2023)!;
@@ -64,8 +64,12 @@ export function BriefPage() {
   const y19 = ANNUAL_VISITORS.find((o) => o.year === 2019)!;
   const total = days.reduce((n, d) => n + d.visitors, 0);
   const months = byMonth(days).filter((m) => m.days > 0);
-  const actualByMonth = new Map((acc?.byMonth ?? []).map((m) => [m.month, m.actual]));
-  const monthData = months.map((m) => ({ label: MONTHS[m.month - 1], v: m.visitors, a: actualByMonth.get(m.month) }));
+  const actualByMonth = new Map((acc?.byMonth ?? []).map((m) => [m.month, m]));
+  // Actual monthly totals are drawn only where the upload covers every filtered day of that month.
+  const monthData = months.map((m) => {
+    const am = actualByMonth.get(m.month);
+    return { label: MONTHS[m.month - 1], v: m.visitors, a: am && am.days === m.days ? am.actual : undefined };
+  });
   const peak = [...months].sort((a, b) => b.visitors - a.visitors)[0];
   const avg = (xs: typeof days) => (xs.length ? xs.reduce((n, d) => n + d.visitors, 0) / xs.length : 0);
   const ordinary = avg(days.filter((d) => d.category === 'biasa' && !d.weekend));
