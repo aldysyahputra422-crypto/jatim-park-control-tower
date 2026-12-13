@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis } from 'recha
 import { ANCOL_2023, ancolRevenuePerRideVisit, ancolRideVisits, REVIEW_ASPECTS_GROUP, share, SURVEY_2016, SURVEY_2018 } from '../../analytics/externalProxies';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { n0, pct1, rpM } from '../dash/format';
-import { Panel } from '../dash/kit';
+import { Panel, DAILY_DIMS } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, UI } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { Ring, ShareBar } from '../dash/viz';
@@ -80,6 +80,7 @@ export function AncolBenchmarkPanel({ simTicketPerCapita }: { simTicketPerCapita
       prov={simTicketPerCapita !== null ? [PROV.ancol, PROV.revenue] : PROV.ancol}
       span={2}
       testId="proxy-ancol"
+      uses={simTicketPerCapita !== null ? [...DAILY_DIMS, 'ticket'] : []}
       note={`Ancol: pendapatan tiket wahana ${rpM(ANCOL_2023.ticketRevenueRides)} ÷ ${n0(ancolRideVisits())} kunjungan Dufan, Samudra, Sea World, dan Atlantis (Laporan Tahunan PJAA 2023). Taman berbeda di kota berbeda; revenue aktual JTP1 tetap terkunci.`}
     >
       <ChartBox height={130} label="Batang revenue tiket per kunjungan Ancol dan JTP1 tersimulasi">
