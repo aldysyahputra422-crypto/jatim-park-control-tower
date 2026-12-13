@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { Source } from '../../data/assumptions';
 import { STATUS_LABEL, type Status } from '../../engine/status';
 
-export function SourceTag({ source }: { source: Source | 'Simulasi' | 'Live BMKG' }) {
-  const cls = source === 'Terverifikasi' || source === 'Live BMKG' ? 'tag tag-ok' : source === 'Asumsi' ? 'tag tag-asm' : 'tag';
+export function SourceTag({ source }: { source: Source | 'Simulasi' | 'Observasi' | 'Prakiraan BMKG' }) {
+  const cls = source === 'Observasi' || source === 'Prakiraan BMKG' ? 'tag tag-ok' : source === 'Asumsi' ? 'tag tag-asm' : 'tag';
   return <span className={cls}>{source}</span>;
 }
 
