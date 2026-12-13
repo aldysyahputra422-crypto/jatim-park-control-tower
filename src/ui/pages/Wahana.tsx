@@ -88,29 +88,41 @@ export function WahanaPage() {
               </button>
             </div>
           </header>
-          <div className="kpis">
-            <Kpi ind="A3" label="Antrean rata-rata" value={`${n0(sel.avgWait)} mnt`} sub="pola proksi × skala" cls="Proksi" prov={PROV.proxy} testId="drill-wait" />
-            <Kpi ind="A3" label="Antrean P90" value={`${n0(sel.p90Wait)} mnt`} sub="pola proksi" cls="Proksi" prov={PROV.proxy} />
-            <Kpi ind="A5" label="Utilisasi" value={pct1(sel.utilization)} sub="proksi" cls="Proksi" prov={PROV.proxy} />
-            <Kpi ind="A7" label="Downtime" value={pct1(sel.downtimeShare)} sub="porsi slot tutup, proksi" cls="Proksi" prov={PROV.proxy} />
-            <Kpi ind="A2" label="Rider share" value={pct1(sel.riderShare)} sub="tersimulasi" cls="Simulasi" prov={PROV.riderShare} />
-          </div>
-          <Panel title={`Antrean di simulator · ${dateLabel(scenario.date)}`} ind={['A9', 'O2']} prov={PROV.sim} uses={['ride']} span={4}>
-            <ChartBox height={200} label="Antrean per 15 menit untuk wahana terpilih">
-              <LineChart data={curve} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke={GRID} vertical={false} />
-                <XAxis dataKey="t" {...AXIS} minTickGap={20} />
-                <YAxis {...AXIS} width={40} unit=" m" />
-                <ReferenceLine y={YELLOW_MAX} stroke="#ef4444" strokeDasharray="4 4" />
-                <Tooltip {...tooltipStyle} formatter={(v) => [`${v} mnt`, 'Antrean tersimulasi']} />
-                <Line dataKey="wait" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
-              </LineChart>
-            </ChartBox>
-          </Panel>
+          {!f.showSim ? (
+            <p className="block-sim-hidden" data-testid="drill-sim-hidden">
+              Angka proksi dan simulasi wahana ini disembunyikan karena toggle Tampilkan simulasi nonaktif.
+            </p>
+          ) : (
+            <>
+              <div className="kpis">
+                <Kpi ind="A3" label="Antrean rata-rata" value={`${n0(sel.avgWait)} mnt`} sub="pola proksi × skala" cls="Proksi" prov={PROV.proxy} testId="drill-wait" />
+                <Kpi ind="A3" label="Antrean P90" value={`${n0(sel.p90Wait)} mnt`} sub="pola proksi" cls="Proksi" prov={PROV.proxy} />
+                <Kpi ind="A5" label="Utilisasi" value={pct1(sel.utilization)} sub="proksi" cls="Proksi" prov={PROV.proxy} />
+                <Kpi ind="A7" label="Downtime" value={pct1(sel.downtimeShare)} sub="porsi slot tutup, proksi" cls="Proksi" prov={PROV.proxy} />
+                <Kpi ind="A2" label="Rider share" value={pct1(sel.riderShare)} sub="tersimulasi" cls="Simulasi" prov={PROV.riderShare} />
+              </div>
+              <Panel title={`Antrean di simulator · ${dateLabel(scenario.date)}`} ind={['A9', 'O2']} prov={PROV.sim} uses={['ride']} span={4}>
+                <ChartBox height={200} label="Antrean per 15 menit untuk wahana terpilih">
+                  <LineChart data={curve} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
+                    <CartesianGrid stroke={GRID} vertical={false} />
+                    <XAxis dataKey="t" {...AXIS} minTickGap={20} />
+                    <YAxis {...AXIS} width={40} unit=" m" />
+                    <ReferenceLine y={YELLOW_MAX} stroke="#ef4444" strokeDasharray="4 4" />
+                    <Tooltip {...tooltipStyle} formatter={(v) => [`${v} mnt`, 'Antrean tersimulasi']} />
+                    <Line dataKey="wait" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
+                  </LineChart>
+                </ChartBox>
+              </Panel>
+            </>
+          )}
         </section>
       )}
 
-      <Block kind="sim" title="Pola wahana dari proksi eksternal" hint="PortAventura World / Tivoli Gardens dipetakan ke wahana JTP1 sebagai analogi. Bukan pengukuran JTP1. Skala antrean diatur di Methodology Center.">
+      <Block
+        kind="sim"
+        title="Pola wahana dari proksi eksternal"
+        hint="PortAventura World / Tivoli Gardens dipetakan ke wahana JTP1 sebagai analogi. Bukan pengukuran JTP1. Skala antrean diatur di Methodology Center."
+      >
         {stats.length === 0 ? (
           <div className="span-4">
             <Empty>Tidak ada wahana untuk kombinasi filter zona, wahana, dan indoor/outdoor ini.</Empty>
@@ -119,7 +131,11 @@ export function WahanaPage() {
           <>
             <Panel title="Rider share tersimulasi" ind={['A2']} prov={PROV.riderShare} uses={[...RIDE_USES]} span={2} note="Klik batang untuk drill-through wahana.">
               <ChartBox height={240} label="Rider share tersimulasi per wahana">
-                <BarChart data={sorted.map((s) => ({ id: s.ride.id, name: s.ride.name, v: s.riderShare * 100 }))} layout="vertical" margin={{ top: 4, right: 24, bottom: 0, left: 8 }}>
+                <BarChart
+                  data={sorted.map((s) => ({ id: s.ride.id, name: s.ride.name, v: s.riderShare * 100 }))}
+                  layout="vertical"
+                  margin={{ top: 4, right: 24, bottom: 0, left: 8 }}
+                >
                   <CartesianGrid stroke={GRID} horizontal={false} />
                   <XAxis type="number" {...AXIS} unit="%" />
                   <YAxis type="category" dataKey="name" {...AXIS} width={120} />
@@ -134,7 +150,10 @@ export function WahanaPage() {
             </Panel>
             <Panel title="Pola antrean rata-rata & P90" ind={['A3']} prov={PROV.proxy} uses={[...RIDE_USES]} span={2}>
               <ChartBox height={240} label="Antrean rata-rata dan P90 per wahana dari proksi">
-                <BarChart data={stats.map((s) => ({ name: s.ride.name, avg: Math.round(s.avgWait), p90: Math.round(s.p90Wait) }))} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
+                <BarChart
+                  data={stats.map((s) => ({ name: s.ride.name, avg: Math.round(s.avgWait), p90: Math.round(s.p90Wait) }))}
+                  margin={{ top: 10, right: 8, bottom: 0, left: 0 }}
+                >
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} tickFormatter={(v: string) => v.split(' ')[0]} />
                   <YAxis {...AXIS} width={36} unit="m" />
@@ -146,7 +165,14 @@ export function WahanaPage() {
                 </BarChart>
               </ChartBox>
             </Panel>
-            <Panel title="Heatmap pola antrean jam × wahana" ind={['A4']} prov={PROV.proxy} uses={[...RIDE_USES]} span={4} note={`Menit antrean, pola proksi × skala antrean ${n1(scenario.params.queueScale)}. Hijau ≤${GREEN_MAX}, kuning ≤${YELLOW_MAX}, merah >${YELLOW_MAX}.`}>
+            <Panel
+              title="Heatmap pola antrean jam × wahana"
+              ind={['A4']}
+              prov={PROV.proxy}
+              uses={[...RIDE_USES]}
+              span={4}
+              note={`Menit antrean, pola proksi × skala antrean ${n1(scenario.params.queueScale)}. Hijau ≤${GREEN_MAX}, kuning ≤${YELLOW_MAX}, merah >${YELLOW_MAX}.`}
+            >
               <div className="heat" style={{ gridTemplateColumns: `minmax(110px, 160px) repeat(${HOURS.length}, minmax(34px, 1fr))` }} data-testid="heatmap">
                 <span />
                 {HOURS.map((h) => (
@@ -170,7 +196,10 @@ export function WahanaPage() {
             </Panel>
             <Panel title="Pola utilisasi kapasitas" ind={['A5']} prov={PROV.proxy} uses={[...RIDE_USES]}>
               <ChartBox height={220} label="Utilisasi kapasitas per wahana dari proksi">
-                <BarChart data={stats.map((s) => ({ name: s.ride.name.split(' ')[0], v: Math.round(s.utilization * 1000) / 10 }))} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
+                <BarChart
+                  data={stats.map((s) => ({ name: s.ride.name.split(' ')[0], v: Math.round(s.utilization * 1000) / 10 }))}
+                  margin={{ top: 10, right: 8, bottom: 0, left: 0 }}
+                >
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} />
                   <YAxis {...AXIS} width={34} unit="%" domain={[0, 100]} />
@@ -181,7 +210,10 @@ export function WahanaPage() {
             </Panel>
             <Panel title="Pola downtime" ind={['A7']} prov={PROV.proxy} uses={[...RIDE_USES]}>
               <ChartBox height={220} label="Porsi downtime per wahana dari proksi">
-                <BarChart data={stats.map((s) => ({ name: s.ride.name.split(' ')[0], v: Math.round(s.downtimeShare * 1000) / 10 }))} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
+                <BarChart
+                  data={stats.map((s) => ({ name: s.ride.name.split(' ')[0], v: Math.round(s.downtimeShare * 1000) / 10 }))}
+                  margin={{ top: 10, right: 8, bottom: 0, left: 0 }}
+                >
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} />
                   <YAxis {...AXIS} width={34} unit="%" />
@@ -190,7 +222,14 @@ export function WahanaPage() {
                 </BarChart>
               </ChartBox>
             </Panel>
-            <Panel title="Kategori wahana & indoor/outdoor" ind={['A6', 'A2']} prov={[PROV.zoneAsm, PROV.riderShare]} uses={[...RIDE_USES]} span={2} note="Rider share tersimulasi per zona usulan, dipisah indoor dan outdoor.">
+            <Panel
+              title="Kategori wahana & indoor/outdoor"
+              ind={['A6', 'A2']}
+              prov={[PROV.zoneAsm, PROV.riderShare]}
+              uses={[...RIDE_USES]}
+              span={2}
+              note="Rider share tersimulasi per zona usulan, dipisah indoor dan outdoor."
+            >
               <ChartBox height={220} label="Rider share per zona usulan, indoor dan outdoor">
                 <BarChart data={zoneRows} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />
@@ -198,8 +237,24 @@ export function WahanaPage() {
                   <YAxis {...AXIS} width={34} unit="%" />
                   <Tooltip {...tooltipStyle} formatter={(v, n) => [`${n1(Number(v))}%`, String(n)]} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="outdoor" name="Outdoor" stackId="z" fill={ZONE_COLOR.A} isAnimationActive={false} cursor="pointer" onClick={(_, i) => setFilters({ zone: (Object.keys(ZONES) as ZoneId[])[i], ride: 'all' })} />
-                  <Bar dataKey="indoor" name="Indoor" stackId="z" fill={ZONE_COLOR.C} isAnimationActive={false} cursor="pointer" onClick={(_, i) => setFilters({ zone: (Object.keys(ZONES) as ZoneId[])[i], ride: 'all' })} />
+                  <Bar
+                    dataKey="outdoor"
+                    name="Outdoor"
+                    stackId="z"
+                    fill={ZONE_COLOR.A}
+                    isAnimationActive={false}
+                    cursor="pointer"
+                    onClick={(_, i) => setFilters({ zone: (Object.keys(ZONES) as ZoneId[])[i], ride: 'all' })}
+                  />
+                  <Bar
+                    dataKey="indoor"
+                    name="Indoor"
+                    stackId="z"
+                    fill={ZONE_COLOR.C}
+                    isAnimationActive={false}
+                    cursor="pointer"
+                    onClick={(_, i) => setFilters({ zone: (Object.keys(ZONES) as ZoneId[])[i], ride: 'all' })}
+                  />
                 </BarChart>
               </ChartBox>
             </Panel>

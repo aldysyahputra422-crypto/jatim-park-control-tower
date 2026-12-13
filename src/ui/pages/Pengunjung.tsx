@@ -76,12 +76,30 @@ export function PengunjungPage() {
             columns={[
               { key: 'year', label: 'Tahun', value: (r) => r.year },
               { key: 'visitors', label: 'Pengunjung', num: true, value: (r) => r.visitors, render: (r) => n0(r.visitors) },
-              { key: 'change', label: 'YoY', num: true, value: (r) => (r.change === null ? null : Math.round(r.change * 1000) / 10), render: (r) => (r.change === null ? '–' : pctSigned(r.change)) },
-              { key: 'status', label: 'Status', value: (r) => (r.reconstructed ? 'Terekonstruksi dari "403,96"' : 'Observasi'), render: (r) => (r.reconstructed ? <span className="tagx warn">Terekonstruksi</span> : <span className="tagx">Observasi</span>) },
+              {
+                key: 'change',
+                label: 'YoY',
+                num: true,
+                value: (r) => (r.change === null ? null : Math.round(r.change * 1000) / 10),
+                render: (r) => (r.change === null ? '–' : pctSigned(r.change)),
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                value: (r) => (r.reconstructed ? 'Terekonstruksi dari "403,96"' : 'Observasi'),
+                render: (r) => (r.reconstructed ? <span className="tagx warn">Terekonstruksi</span> : <span className="tagx">Observasi</span>),
+              },
             ]}
           />
         </Panel>
-        <Panel title="Proyeksi skenario 2024–2026" ind={['V5']} prov={[PROV.annual, PROV.projection]} uses={[]} span={2} note="Garis padat = observasi. Garis putus = skenario (parameter di Methodology Center).">
+        <Panel
+          title="Proyeksi skenario 2024–2026"
+          ind={['V5']}
+          prov={[PROV.annual, PROV.projection]}
+          uses={[]}
+          span={2}
+          note="Garis padat = observasi. Garis putus = skenario (parameter di Methodology Center)."
+        >
           <ChartBox height={230} label="Observasi tahunan dan tiga skenario proyeksi">
             <LineChart data={proj} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
               <CartesianGrid stroke={GRID} vertical={false} />
@@ -89,17 +107,21 @@ export function PengunjungPage() {
               <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
               <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
               <Line dataKey="observed" name="Observasi" stroke={CLASS_COLOR.Observasi} strokeWidth={2.5} isAnimationActive={false} dot={{ r: 3 }} connectNulls={false} />
-              <Line dataKey="turun" name="Skenario turun" stroke="#ef4444" strokeDasharray="5 4" isAnimationActive={false} dot={false} />
-              <Line dataKey="datar" name="Skenario datar" stroke="#94a3b8" strokeDasharray="5 4" isAnimationActive={false} dot={false} />
-              <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />
+              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#ef4444" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#94a3b8" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
             </LineChart>
           </ChartBox>
           <Legend2
             items={[
               { color: CLASS_COLOR.Observasi, label: 'Observasi' },
-              { color: '#ef4444', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
-              { color: '#94a3b8', label: 'Datar', dashed: true },
-              { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
+              ...(f.showSim
+                ? [
+                    { color: '#ef4444', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
+                    { color: '#94a3b8', label: 'Datar', dashed: true },
+                    { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
+                  ]
+                : []),
             ]}
           />
           <div className="locked" data-testid="forecast-locked">
@@ -117,7 +139,11 @@ export function PengunjungPage() {
         </Panel>
       </Block>
 
-      <Block kind="sim" title="Distribusi pengunjung 2023 tersimulasi" hint="w = B·E·R, total dikunci 737.650 dengan largest-remainder. Pita = rentang preset Datar–Tajam pada tanggal yang sama.">
+      <Block
+        kind="sim"
+        title="Distribusi pengunjung 2023 tersimulasi"
+        hint="w = B·E·R, total dikunci 737.650 dengan largest-remainder. Pita = rentang preset Datar–Tajam pada tanggal yang sama."
+      >
         {!dailyOk ? (
           <div className="span-4">
             <Empty>Data harian hanya ada untuk 2023. Perluas filter tahun sampai 2023.</Empty>
@@ -175,7 +201,14 @@ export function PengunjungPage() {
                 </BarChart>
               </ChartBox>
             </Panel>
-            <Panel title="Rombongan bus di simulator" ind={['V10']} prov={PROV.bus} uses={[]} span={2} note={`Tanggal simulator ${dateLabel(scenario.date)} · ${n0(scenario.dayVisitors)} pengunjung tersimulasi`}>
+            <Panel
+              title="Rombongan bus di simulator"
+              ind={['V10']}
+              prov={PROV.bus}
+              uses={[]}
+              span={2}
+              note={`Tanggal simulator ${dateLabel(scenario.date)} · ${n0(scenario.dayVisitors)} pengunjung tersimulasi`}
+            >
               {buses.length === 0 ? (
                 <Empty>
                   Belum ada bus. Tambahkan di <a href={href('simulator', query)}>Simulator Operasional</a>.
@@ -205,7 +238,14 @@ export function PengunjungPage() {
                 </div>
               )}
             </Panel>
-            <Panel title="Tabel harian tersimulasi" ind={['V3', 'T3']} prov={PROV.daily} uses={DAILY_DIMS} span={4} note="Klik baris untuk membuka tanggal itu di Simulator Operasional (drill-through).">
+            <Panel
+              title="Tabel harian tersimulasi"
+              ind={['V3', 'T3']}
+              prov={PROV.daily}
+              uses={DAILY_DIMS}
+              span={4}
+              note="Klik baris untuk membuka tanggal itu di Simulator Operasional (drill-through)."
+            >
               <DataTable
                 name="harian-2023"
                 title="Pengunjung harian 2023 tersimulasi"
