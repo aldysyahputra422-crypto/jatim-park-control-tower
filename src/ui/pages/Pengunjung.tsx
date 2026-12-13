@@ -10,12 +10,15 @@ import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pctSigned } from '../dash/format';
 import { Icon } from '../dash/icons';
-import { Block, DAILY_DIMS, DataTable, Empty, Panel, Pending, Seg } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
+import { Block, DAILY_DIMS, DataTable, Empty, Panel, Seg } from '../dash/kit';
+import { AXIS, BAND, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
+import { useActuals } from '../../analytics/actualStore';
+import { RevisitPanel, SurveyProfilePanel } from './ProxyPanels';
+import { SynthDemographics, SynthOr, SynthOrigin, SynthRevisit, useSynthOn } from './SynthPanels';
 
 type Gran = 'harian' | 'mingguan' | 'bulanan';
 
@@ -24,28 +27,60 @@ function weekOf(date: string) {
 }
 
 /** Aggregates the active-parameter series and the Datar–Tajam band over the same filtered dates. */
-function series(days: SimDay[], presetYears: Record<'datar' | 'moderat' | 'tajam', SimDay[]>, gran: Gran) {
+function series(days: SimDay[], presetYears: Record<'datar' | 'moderat' | 'tajam', SimDay[]>, gran: Gran, actual: Map<string, number>) {
   const keyOf = (d: SimDay) => (gran === 'harian' ? d.date : gran === 'mingguan' ? `M${String(weekOf(d.date)).padStart(2, '0')}` : MONTHS[d.month - 1]);
   const idx = new Map(presetYears.datar.map((d, i) => [d.date, i]));
-  const rows = new Map<string, { key: string; v: number; datar: number; tajam: number; moderat: number }>();
+  const rows = new Map<string, { key: string; v: number; datar: number; tajam: number; moderat: number; act: number; actDays: number; days: number }>();
   for (const d of days) {
     const k = keyOf(d);
     const i = idx.get(d.date)!;
-    const r = rows.get(k) ?? { key: k, v: 0, datar: 0, tajam: 0, moderat: 0 };
+    const r = rows.get(k) ?? { key: k, v: 0, datar: 0, tajam: 0, moderat: 0, act: 0, actDays: 0, days: 0 };
     r.v += d.visitors;
+    r.days++;
+    const a = actual.get(d.date);
+    if (a !== undefined) (r.act += a), r.actDays++;
     r.datar += presetYears.datar[i].visitors;
     r.moderat += presetYears.moderat[i].visitors;
     r.tajam += presetYears.tajam[i].visitors;
     rows.set(k, r);
   }
-  return [...rows.values()].map((r) => ({ ...r, band: [Math.min(r.datar, r.tajam, r.moderat), Math.max(r.datar, r.tajam, r.moderat)] as [number, number] }));
+  // Actuals are drawn only for buckets the upload covers completely, so partial months are never under-counted.
+  return [...rows.values()].map((r) => ({
+    ...r,
+    a: r.actDays === r.days && r.days > 0 ? r.act : undefined,
+    band: [Math.min(r.datar, r.tajam, r.moderat), Math.max(r.datar, r.tajam, r.moderat)] as [number, number],
+  }));
 }
 
 export function PengunjungPage() {
   const { days, presetYears, dailyOk, filters: f, proj, rev, query } = useAnalytics();
   const { scenario, dispatch } = useStore();
   const [gran, setGran] = useState<Gran>('bulanan');
-  const data = useMemo(() => series(days, presetYears, gran), [days, presetYears, gran]);
+  const actuals = useActuals();
+  const synthOn = useSynthOn();
+  const actualMap = useMemo(() => new Map((actuals?.rows ?? []).map((r) => [r.date, r.visitors])), [actuals]);
+  const data = useMemo(() => series(days, presetYears, gran, actualMap), [days, presetYears, gran, actualMap]);
+  const hasActual = data.some((r) => r.a !== undefined);
+  const anyActual = days.some((d) => actualMap.has(d.date));
+  // Observations with no neighbour on either side form no line segment, so they are drawn as dots.
+  const isolatedDot = (p: { cx?: number; cy?: number; index?: number }) => {
+    const i = p.index ?? -1;
+    const lone = data[i]?.a !== undefined && data[i - 1]?.a === undefined && data[i + 1]?.a === undefined;
+    return lone && p.cx !== undefined && p.cy !== undefined ? <circle key={i} cx={p.cx} cy={p.cy} r={2.5} fill={CLASS_COLOR.Observasi} /> : <g key={i} />;
+  };
+  const granSeg = (
+    <Seg<Gran>
+      label="Granularitas"
+      testId="gran"
+      value={gran}
+      onChange={setGran}
+      options={[
+        { v: 'harian', l: 'Harian' },
+        { v: 'mingguan', l: 'Mingguan' },
+        { v: 'bulanan', l: 'Bulanan' },
+      ]}
+    />
+  );
   const segments = useMemo(
     () =>
       MONTHS.map((label, i) => {
@@ -107,8 +142,8 @@ export function PengunjungPage() {
               <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
               <Tooltip {...tooltipStyle} formatter={(v, name) => [n0(Number(v)), String(name)]} />
               <Line dataKey="observed" name="Observasi" stroke={CLASS_COLOR.Observasi} strokeWidth={2.5} isAnimationActive={false} dot={{ r: 3 }} connectNulls={false} />
-              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#ef4444" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
-              {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#94a3b8" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="turun" name="Skenario turun" stroke="#f06a6a" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
+              {f.showSim && <Line dataKey="datar" name="Skenario datar" stroke="#8e8e96" strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
               {f.showSim && <Line dataKey="naik" name="Skenario naik" stroke={CLASS_COLOR.Simulasi} strokeDasharray="5 4" isAnimationActive={false} dot={false} />}
             </LineChart>
           </ChartBox>
@@ -117,8 +152,8 @@ export function PengunjungPage() {
               { color: CLASS_COLOR.Observasi, label: 'Observasi' },
               ...(f.showSim
                 ? [
-                    { color: '#ef4444', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
-                    { color: '#94a3b8', label: 'Datar', dashed: true },
+                    { color: '#f06a6a', label: `Turun ${pctSigned(scenario.params.projDown)} (2024)`, dashed: true },
+                    { color: '#8e8e96', label: 'Datar', dashed: true },
                     { color: CLASS_COLOR.Simulasi, label: `Naik ${pctSigned(scenario.params.projUp)}/th`, dashed: true },
                   ]
                 : []),
@@ -128,7 +163,7 @@ export function PengunjungPage() {
             <Icon name="lock" size={15} />
             <div>
               <b>Forecast statistik: terkunci</b>
-              <p>Dibuka setelah syarat berikut terpenuhi. MAPE dari penelitian lain tidak dipakai sebagai akurasi dashboard.</p>
+              <p>Dibuka setelah syarat berikut terpenuhi. Angka akurasi dari penelitian lain tidak dipakai sebagai akurasi dashboard ini.</p>
               <ul>
                 {FORECAST_REQUIREMENTS.map((r) => (
                   <li key={r}>{r}</li>
@@ -138,6 +173,27 @@ export function PengunjungPage() {
           </div>
         </Panel>
       </Block>
+
+      {!f.showSim && dailyOk && anyActual && (
+        <Block kind="obs" title="Data aktual unggahan" hint="Simulasi disembunyikan; hanya data harian unggahan pengguna yang ditampilkan.">
+          <Panel title="Pengunjung aktual (unggahan)" ind={['V3']} prov={PROV.actual} uses={DAILY_DIMS} span={4} testId="visitors-actual-only" actions={granSeg}>
+            {!hasActual ? (
+              <Empty>Data unggahan tidak menutup satu periode {gran === 'bulanan' ? 'bulan' : 'minggu'} penuh. Pilih granularitas Harian.</Empty>
+            ) : (
+            <ChartBox height={240} label="Pengunjung aktual unggahan">
+              <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
+                <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
+                <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Aktual (unggahan)']} />
+                <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian' ? true : isolatedDot} connectNulls={false} isAnimationActive={false} />
+              </LineChart>
+            </ChartBox>
+            )}
+            <Legend2 items={[{ color: CLASS_COLOR.Observasi, label: 'Observasi · data unggahan' }]} />
+          </Panel>
+        </Block>
+      )}
 
       <Block
         kind="sim"
@@ -151,24 +207,13 @@ export function PengunjungPage() {
         ) : (
           <>
             <Panel
-              title="Pengunjung tersimulasi"
+              title={hasActual ? 'Pengunjung aktual vs simulasi' : 'Pengunjung tersimulasi'}
               ind={['V3']}
-              prov={PROV.daily}
+              prov={hasActual ? [PROV.actual, PROV.daily] : PROV.daily}
+              testId="visitors-daily"
               uses={DAILY_DIMS}
               span={4}
-              actions={
-                <Seg<Gran>
-                  label="Granularitas"
-                  testId="gran"
-                  value={gran}
-                  onChange={setGran}
-                  options={[
-                    { v: 'harian', l: 'Harian' },
-                    { v: 'mingguan', l: 'Mingguan' },
-                    { v: 'bulanan', l: 'Bulanan' },
-                  ]}
-                />
-              }
+              actions={granSeg}
             >
               <ChartBox height={260} label="Pengunjung tersimulasi dengan pita skenario">
                 <ComposedChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
@@ -176,14 +221,16 @@ export function PengunjungPage() {
                   <XAxis dataKey="key" {...AXIS} minTickGap={24} tickFormatter={(k) => (gran === 'harian' ? String(k).slice(5) : String(k))} />
                   <YAxis {...AXIS} width={52} tickFormatter={(v) => (v >= 1000 ? `${n1(v / 1000)} rb` : String(v))} />
                   <Tooltip {...tooltipStyle} formatter={(v, name) => [Array.isArray(v) ? `${n0(Number(v[0]))}–${n0(Number(v[1]))}` : n0(Number(v)), String(name)]} />
-                  <Area dataKey="band" name="Rentang Datar–Tajam" fill="#c7d3fb" stroke="none" fillOpacity={0.6} isAnimationActive={false} />
-                  <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} dot={false} isAnimationActive={false} />
+                  <Area dataKey="band" name="Rentang Datar–Tajam" fill={BAND} stroke="none" fillOpacity={0.6} isAnimationActive={false} />
+                  <Line dataKey="v" name="Parameter aktif" stroke={CLASS_COLOR.Simulasi} strokeWidth={2} strokeDasharray={hasActual ? '5 4' : undefined} dot={data.length < 3} isAnimationActive={false} />
+                  {hasActual && <Line dataKey="a" name="Aktual (unggahan)" stroke={CLASS_COLOR.Observasi} strokeWidth={2.2} dot={gran !== 'harian' ? true : isolatedDot} connectNulls={false} isAnimationActive={false} />}
                 </ComposedChart>
               </ChartBox>
               <Legend2
                 items={[
-                  { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif' },
-                  { color: '#c7d3fb', label: 'Rentang preset Datar–Tajam', band: true },
+                  ...(hasActual ? [{ color: CLASS_COLOR.Observasi, label: 'Observasi · data unggahan' }] : []),
+                  { color: CLASS_COLOR.Simulasi, label: 'Simulasi · parameter aktif', dashed: hasActual },
+                  { color: BAND, label: 'Rentang preset Datar–Tajam', band: true },
                 ]}
               />
             </Panel>
@@ -244,7 +291,7 @@ export function PengunjungPage() {
               prov={PROV.daily}
               uses={DAILY_DIMS}
               span={4}
-              note="Klik baris untuk membuka tanggal itu di Simulator Operasional (drill-through)."
+              note="Klik baris untuk membuka tanggal itu di Simulator Operasional."
             >
               <DataTable
                 name="harian-2023"
@@ -270,10 +317,18 @@ export function PengunjungPage() {
         )}
       </Block>
 
-      <Block kind="pending" title="Profil pengunjung" hint="Tidak ada sumber publik. Panel tetap ada sampai datanya tersedia.">
-        <Pending id="V7" />
-        <Pending id="V8" />
-        <Pending id="V9" />
+      <Block kind={synthOn ? 'synth' : 'pending'} title="Profil pengunjung" hint={synthOn ? 'Data POS/CRM pengelola tidak publik, jadi panel diisi data sintetis berlabel Simulasi. Matikan "Tampilkan simulasi" untuk melihat slot terkunci. Survei akademik = Proksi eksternal.' : 'Data POS/CRM pengelola tidak publik, jadi panel terkunci tetap ada. Survei akademik di sampingnya hanya gambaran kasar (Proksi eksternal).'}>
+        <SynthOr id="V7" span={1}>
+          <SynthDemographics span={2} />
+        </SynthOr>
+        <SynthOr id="V8" span={1}>
+          <SynthOrigin span={2} />
+        </SynthOr>
+        <SynthOr id="V9" span={1}>
+          <SynthRevisit span={2} />
+        </SynthOr>
+        <SurveyProfilePanel />
+        <RevisitPanel />
       </Block>
     </main>
   );

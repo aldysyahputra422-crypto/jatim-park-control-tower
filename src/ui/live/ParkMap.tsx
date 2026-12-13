@@ -3,7 +3,7 @@ import { ENTRANCE, FOOD_COURT, RIDES, ZONES } from '../../data/park';
 import type { RideState } from '../../engine/sim';
 import { unit } from '../../engine/rng';
 
-const STATUS_FILL = { green: '#2fbf71', yellow: '#f2b632', red: '#ef4b4b', black: '#2a2f2b' } as const;
+const STATUS_FILL = { green: '#4cb880', yellow: '#f2b632', red: '#ef4b4b', black: '#2a2f2b' } as const;
 
 const TREES = Array.from({ length: 420 }, (_, i) => ({
   x: -420 + unit(1, i) * 1980,

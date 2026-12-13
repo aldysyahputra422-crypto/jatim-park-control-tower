@@ -5,11 +5,13 @@ import { PRICE_SOURCE, TICKETS } from '../../data/park';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { n0, n2, pct1, rpM, n1 } from '../dash/format';
-import { Block, DAILY_DIMS, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { Block, DAILY_DIMS, DataTable, Empty, Kpi, Panel } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, SERIES } from '../dash/palette';
 import { ParamControl } from '../dash/ParamControl';
 import { PROV } from '../dash/prov';
 import { PageHead } from '../dash/Shell';
+import { AncolBenchmarkPanel } from './ProxyPanels';
+import { SynthOr, SynthRevenueKpi, SynthRevenueReport } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 
 const REV_USES = [...DAILY_DIMS, 'ticket'] as const;
@@ -55,7 +57,10 @@ export function RevenuePage() {
           />
           <p className="muted small">* Harga hari libur nasional, cuti bersama, libur sekolah, Lebaran, dan Nataru disamakan dengan harga weekend (keputusan D7, asumsi). Ramadan memakai harga hari biasa.</p>
         </Panel>
-        <Pending id="R10" span={2} />
+        <SynthOr id="R10">
+          <SynthRevenueReport />
+        </SynthOr>
+        <AncolBenchmarkPanel simTicketPerCapita={f.showSim && dailyOk && revSum.visitors > 0 ? revSum.ticketTotal / revSum.visitors : null} />
       </Block>
 
       <Block kind="sim" title="Revenue tersimulasi · basis harga 2026" hint="Setiap angka di blok ini = pengunjung tersimulasi 2023 × harga 2026 × indeks harga × asumsi mix dan belanja.">
@@ -70,7 +75,7 @@ export function RevenuePage() {
               <Kpi ind="R3" label="Total revenue tersimulasi" value={rpM(revSum.total)} sub="tiket + F&B + merch" cls="Simulasi" prov={PROV.revenue} testId="kpi-rev-total" />
               <Kpi ind="R5" label="Per-capita tersimulasi" value={rpM(revSum.perCapita)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} />
               <Kpi ind="V6" label="Pengunjung dalam filter tiket" value={n0(revSum.visitors)} sub="tersimulasi" cls="Simulasi" prov={PROV.segment} />
-              <Kpi ind="R10" label="Revenue aktual JTP1" value="Belum tersedia" sub="tidak dipublikasikan" cls="Pending" prov={{ title: 'Revenue aktual JTP1', cls: 'Pending', indicators: ['R10'] }} />
+              <SynthRevenueKpi />
             </div>
             <Panel title="Revenue tiket tersimulasi per bulan" ind={['R2']} prov={PROV.revenue} uses={[...REV_USES]} span={2}>
               <ChartBox height={230} label="Garis revenue tiket tersimulasi per bulan">

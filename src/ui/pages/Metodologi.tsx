@@ -29,8 +29,74 @@ import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
 import { useAnalytics } from '../dash/state';
 import { SettingsPage } from '../settings/SettingsPage';
+import { SourceHealth } from '../live/weatherWidgets';
+import { LIVE_SOURCES } from '../../live/registry';
+import { STATUS_HELP, STATUS_LABEL, type FreshStatus } from '../../live/freshness';
+import { StatusPill, AccessMark } from '../dash/viz';
+import { ageLabel } from '../../live/freshness';
+import { ActualTab } from './Aktual';
+
+function MonitoringTab() {
+  const statuses: FreshStatus[] = ['Live', 'Delayed', 'Stale', 'Partial', 'Simulated', 'Unavailable'];
+  return (
+    <div className="grid">
+      <Panel title="Sumber live di browser" ind={['O5', 'O7']} prov={{ title: 'Monitoring sumber live', cls: 'Prakiraan', sources: ['S13', 'S19', 'S20'] }} uses={[]} span={4} testId="monitoring">
+        <SourceHealth />
+      </Panel>
+      <Panel title="Kebijakan pengambilan data" ind={['O7']} prov={{ title: 'Kebijakan fetch', cls: 'Observasi', note: 'Lihat docs/DATA-FRESHNESS.md dan docs/API-INTEGRATION.md.' }} uses={[]} span={2} testId="fetch-policy">
+        <div className="tscroll">
+          <table className="dt compact">
+            <thead>
+              <tr>
+                <th>Sumber</th>
+                <th className="num">Segar</th>
+                <th className="num">Tertunda</th>
+                <th className="num">Usang</th>
+                <th className="num">Timeout</th>
+                <th>Lisensi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LIVE_SOURCES.map((s) => (
+                <tr key={s.id}>
+                  <td>
+                    {s.provider}
+                    <small className="block muted">{s.cls}</small>
+                  </td>
+                  <td className="num">≤ {ageLabel(s.ttl.fresh).replace(' lalu', '')}</td>
+                  <td className="num">≤ {ageLabel(s.ttl.delayed).replace(' lalu', '')}</td>
+                  <td className="num">≤ {ageLabel(s.ttl.stale).replace(' lalu', '')}</td>
+                  <td className="num">{s.timeoutMs / 1000} dtk</td>
+                  <td>
+                    {s.license}
+                    <small className="block muted">{s.attribution}</small>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="small muted">Retry maks. 2× dengan backoff (0,8–1,2 dtk lalu 2–3 dtk) hanya untuk error jaringan, timeout, HTTP 429, dan 5xx. Cache localStorage per sumber; satu permintaan per sumber walau banyak widget.</p>
+      </Panel>
+      <Panel title="Arti status" ind={['O7']} prov={{ title: 'Status kesegaran', cls: 'Observasi' }} uses={[]} span={2} testId="status-legend">
+        <div className="legend-st">
+          {statuses.map((st) => (
+            <div key={st}>
+              <StatusPill status={st} />
+              <small>
+                {STATUS_LABEL[st]}: {STATUS_HELP[st]}
+              </small>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </div>
+  );
+}
 
 const TABS = [
+  { id: 'monitoring', label: 'Monitoring sumber' },
+  { id: 'aktual', label: 'Data aktual & akurasi' },
   { id: 'parameter', label: 'Parameter & riwayat' },
   { id: 'validasi', label: 'Validasi' },
   { id: 'sumber', label: 'Sumber' },
@@ -288,6 +354,8 @@ export function MetodologiPage() {
           </a>
         ))}
       </nav>
+      {tab === 'monitoring' && <MonitoringTab />}
+      {tab === 'aktual' && <ActualTab />}
       {tab === 'parameter' && <ParamsTab />}
       {tab === 'validasi' && <ValidationTab />}
       {tab === 'sumber' && (
@@ -308,7 +376,7 @@ export function MetodologiPage() {
                 { key: 'date', label: 'Terbit', value: (s) => s.published },
                 { key: 'acc', label: 'Diakses', value: () => ACCESS_DATE },
                 { key: 'cls', label: 'Kelas', value: (s) => s.cls + (s.grade ? ` · ${s.grade}` : ''), render: (s) => (<span className="prov static"><i style={{ background: CLASS_COLOR[s.cls as DataClass] ?? '#9aa19b' }} />{s.cls}{s.grade ? ` · ${s.grade}` : ''}</span>) },
-                { key: 'access', label: 'Status akses', value: (s) => s.access, render: (s) => <span className={`access access-${s.access === 'Terverifikasi' ? 'ok' : s.access === 'Sebagian' ? 'part' : 'no'}`}>{s.access}</span> },
+                { key: 'access', label: 'Status akses', value: (s) => s.access, render: (s) => <AccessMark access={s.access} /> },
                 { key: 'note', label: 'Catatan akses', value: (s) => s.accessNote },
                 { key: 'url', label: 'URL', value: (s) => s.url, render: () => null, width: '0' },
               ]}

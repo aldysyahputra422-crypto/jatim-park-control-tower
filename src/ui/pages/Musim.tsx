@@ -6,16 +6,18 @@ import { RAIN_BINS, RAIN_BINS_NOTE } from '../../analytics/proxy';
 import { useStore } from '../../state/store';
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1 } from '../dash/format';
-import { Block, DAILY_DIMS, DataTable, Empty, Panel, Pending } from '../dash/kit';
+import { Block, DAILY_DIMS, DataTable, Empty, Panel } from '../dash/kit';
 import { AXIS, CATEGORY_COLOR, CLASS_COLOR, GRID, PRESET_COLOR } from '../dash/palette';
 import { PRESET_LABEL, type PresetId } from '../../analytics/params';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
+import { SynthCampaigns, SynthChannels, SynthOr, useSynthOn } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 
 export function MusimPage() {
   const { year, days, presetYears, filters: f, setFilters, dailyOk, query } = useAnalytics();
+  const synthOn = useSynthOn();
   const { scenario, dispatch } = useStore();
   const shown = new Set(days.map((d) => d.date));
   const counts = calendarCounts(year);
@@ -127,7 +129,7 @@ export function MusimPage() {
           </div>
           <p className="muted small">Model memakai satu kategori per hari: Lebaran → Nataru → libur nasional → cuti bersama → libur sekolah → Ramadan. Kalender asli bisa lebih dari satu.</p>
         </Panel>
-        <Panel title="Peluang hujan per bulan, Batu (reanalysis)" ind={['T5']} prov={PROV.rain} uses={[]} span={2} note={`Hari hujan = ≥${n1(scenario.params.rainThresholdMm)} mm pada jam 08–16 (ambang diatur di Methodology Center).`}>
+        <Panel title="Peluang hujan per bulan, Batu (model cuaca)" ind={['T5']} prov={PROV.rain} uses={[]} span={2} note={`Hari hujan = ≥${n1(scenario.params.rainThresholdMm)} mm pada jam 08–16 (ambang diatur di Methodology Center).`}>
           <ChartBox height={210} label="Hari hujan per bulan dari reanalysis ERA5">
             <BarChart data={rainMonths} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke={GRID} vertical={false} />
@@ -217,9 +219,13 @@ export function MusimPage() {
         )}
       </Block>
 
-      <Block kind="pending" title="Pemasaran">
-        <Pending id="M3" span={2} />
-        <Pending id="M4" span={2} />
+      <Block kind={synthOn ? 'synth' : 'pending'} title="Pemasaran">
+        <SynthOr id="M3">
+          <SynthChannels />
+        </SynthOr>
+        <SynthOr id="M4">
+          <SynthCampaigns />
+        </SynthOr>
       </Block>
     </main>
   );

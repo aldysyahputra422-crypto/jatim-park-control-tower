@@ -39,7 +39,7 @@ button { font: inherit; cursor: pointer; }
 .chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.08); color: var(--d-muted); white-space: nowrap; }
 .app-light .tag { background: #eef0eb; color: var(--l-muted); }
-.tag-ok { color: #2fbf71 !important; }
+.tag-ok { color: #4cb880 !important; }
 .tag-asm { color: #c48a00 !important; }
 
 /* Cards */

@@ -1,7 +1,7 @@
 import { DAY_TAGS, DEFAULT_FILTERS, type DayTag, type Filters } from '../../analytics/filters';
 import { RIDES, TICKETS, type TicketId, type ZoneId } from '../../data/park';
 
-export type Page = 'ringkasan' | 'pengunjung' | 'wahana' | 'revenue' | 'operasional' | 'musim' | 'simulator' | 'portal' | 'metodologi';
+export type Page = 'ringkasan' | 'brief' | 'revenue' | 'keuangan' | 'pengunjung' | 'musim' | 'wahana' | 'antrean' | 'operasional' | 'cuaca' | 'simulator' | 'portal' | 'metodologi';
 
 export interface Route {
   page: Page;
@@ -10,8 +10,9 @@ export interface Route {
   query: string;
 }
 
-const ALIASES: Record<string, Page> = { live: 'simulator', settings: 'metodologi' };
-const PAGES: Page[] = ['ringkasan', 'pengunjung', 'wahana', 'revenue', 'operasional', 'musim', 'simulator', 'portal', 'metodologi'];
+const ALIASES: Record<string, Page> = { live: 'simulator', settings: 'metodologi', overview: 'ringkasan', finance: 'keuangan', queue: 'antrean', weather: 'cuaca', monitoring: 'metodologi' };
+const ALIAS_SUB: Record<string, string> = { monitoring: 'monitoring' };
+export const PAGES: Page[] = ['ringkasan', 'brief', 'revenue', 'keuangan', 'pengunjung', 'musim', 'wahana', 'antrean', 'operasional', 'cuaca', 'simulator', 'portal', 'metodologi'];
 
 export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');
@@ -19,7 +20,7 @@ export function parseRoute(hash: string): Route {
   const [head = '', sub = ''] = path.split('/');
   if (head === 'v') return { page: 'portal', sub: '', ticket: /^[A-Za-z0-9-]{3,24}$/.test(sub) ? sub : 'JTP1-0412', query };
   const page = (ALIASES[head] ?? (PAGES.includes(head as Page) ? head : 'ringkasan')) as Page;
-  return { page, sub, query };
+  return { page, sub: sub || (ALIAS_SUB[head] ?? ''), query };
 }
 
 export function href(page: Page, query: string, sub = ''): string {

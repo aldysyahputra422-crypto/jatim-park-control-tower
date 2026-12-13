@@ -1,27 +1,82 @@
+/* V4 design tokens. Semantics are documented in docs/COLOR-SEMANTICS.md and docs/DESIGN-SYSTEM.md. */
 :root {
-  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --lime: #c6f432;
-  --lime-ink: #1a2400;
-  --green: #2fbf71;
-  --yellow: #f2b632;
-  --red: #ef4b4b;
-  --black: #2a2f2b;
+  color-scheme: dark;
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --d-bg: #0c140e;
-  --d-glass: rgba(14, 22, 16, 0.72);
-  --d-line: rgba(255, 255, 255, 0.09);
-  --d-text: #eef3ea;
-  --d-muted: #98a69a;
+  /* Surfaces: near-black canvas, graphite layers */
+  --bg: #08080a;
+  --bg-2: #0d0d10;
+  --surface: #151518;
+  --surface-2: #1c1c20;
+  --surface-3: #25252a;
+  --surface-4: #2e2e34;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.12);
+  --line-3: rgba(255, 255, 255, 0.2);
 
-  --l-bg: #f2f3ef;
-  --l-card: #ffffff;
-  --l-line: #e5e7e1;
-  --l-text: #131613;
-  --l-muted: #6b736b;
+  /* Text */
+  --text: #f4f4f5;
+  --text-2: #b4b4bb;
+  --text-3: #85858d;
+  --text-4: #5c5c64;
 
-  --r-lg: 22px;
-  --r-md: 14px;
-  --r-sm: 10px;
+  /* Identity & interaction */
+  --orange: #f59e4c;
+  --orange-2: #f7b37a;
+  --orange-ink: #1c0a00;
+  --orange-soft: rgba(245, 158, 76, 0.14);
+  --orange-line: rgba(245, 158, 76, 0.45);
+
+  /* Semantic status */
+  --green: #4cc38a;
+  --green-soft: rgba(76, 195, 138, 0.14);
+  --amber: #e8b44c;
+  --amber-soft: rgba(232, 180, 76, 0.14);
+  --red: #f06a6a;
+  --red-soft: rgba(240, 106, 106, 0.14);
+  --blue: #64a8f0;
+  --blue-soft: rgba(100, 168, 240, 0.14);
+  --purple: #a98bf0;
+  --purple-soft: rgba(169, 139, 240, 0.14);
+  --gray: #8e8e96;
+  --gray-soft: rgba(142, 142, 150, 0.14);
+
+  /* Data classes (provenance) */
+  --c-obs: #f4f4f5;
+  --c-ctx: #4fb8ae;
+  --c-fc: #6cb8e6;
+  --c-proxy: #e58bb4;
+  --c-asm: #c9a25a;
+  --c-sim: #8a96f0;
+  --c-pending: #5c5c64;
+
+  /* Shape & depth */
+  --r-xl: 22px;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
   --gap: 14px;
-  --shadow-l: 0 1px 2px rgba(16, 24, 16, 0.04), 0 8px 24px rgba(16, 24, 16, 0.06);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+
+  /* Legacy aliases (simulator / portal components from the MVP layer) */
+  --lime: var(--orange);
+  --lime-ink: var(--orange-ink);
+  --yellow: var(--amber);
+  --black: #2a2a2f;
+  --d-bg: var(--bg);
+  --d-glass: rgba(21, 21, 24, 0.82);
+  --d-line: var(--line);
+  --d-text: var(--text);
+  --d-muted: var(--text-3);
+  --l-bg: var(--bg);
+  --l-card: var(--surface);
+  --l-line: var(--line-2);
+  --l-text: var(--text);
+  --l-muted: var(--text-3);
+  --shadow-l: var(--shadow-1);
 }

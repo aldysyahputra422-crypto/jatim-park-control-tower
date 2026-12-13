@@ -40,6 +40,7 @@ describe('URL hash state', () => {
     expect(parseRoute('#/live').page).toBe('simulator');
     expect(parseRoute('#/v/JTP1-0412')).toMatchObject({ page: 'portal' });
     expect(parseRoute('').page).toBe('ringkasan');
+    expect(parseRoute('#/monitoring')).toMatchObject({ page: 'metodologi', sub: 'monitoring' });
   });
 });
 
