@@ -220,6 +220,7 @@ export function campaigns(days: SimDay[], rev: DayRevenue[]) {
   return CAMPAIGNS.map((c) => {
     let redemptions = 0;
     let revenue = 0;
+    let discountGiven = 0;
     for (const d of days) {
       if (d.date < c.from || d.date > c.to || (c.weekdayOnly && d.weekend)) continue;
       const r = byDate.get(d.date);
@@ -227,8 +228,11 @@ export function campaigns(days: SimDay[], rev: DayRevenue[]) {
       const k = (r?.visitors ?? d.visitors) * c.redemption;
       redemptions += k;
       revenue += k * perHead * (1 - c.discount);
+      discountGiven += k * perHead * c.discount;
     }
     const incremental = revenue * INCREMENTALITY;
-    return { ...c, redemptions, revenue, incremental, roi: redemptions > 0 ? (incremental - c.cost) / c.cost : null };
+    /** Diskon yang diberikan ke penukar yang tetap akan datang tanpa promo. */
+    const cannibalised = discountGiven * (1 - INCREMENTALITY);
+    return { ...c, redemptions, revenue, incremental, roi: redemptions > 0 ? (incremental - cannibalised - c.cost) / c.cost : null };
   }).filter((c) => c.redemptions > 0);
 }
