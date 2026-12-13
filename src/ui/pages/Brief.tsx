@@ -23,7 +23,7 @@ const INK: Record<DataClass, string> = {
   Observasi: '#111114',
   'Konteks termodelkan': '#2f8f86',
   Prakiraan: '#2f7fb8',
-  Proksi: '#7d5fc7',
+  Proksi: '#c2457f',
   Asumsi: '#9a7a35',
   Simulasi: '#5562d6',
   Pending: '#9a9aa2',

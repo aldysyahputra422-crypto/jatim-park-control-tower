@@ -25,13 +25,13 @@ import {
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1, rpM } from '../dash/format';
 import { DataTable, Kpi, Panel, Pending } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID, UI } from '../dash/palette';
+import { AXIS, CAT, CAT_SEQ, CLASS_COLOR, GRID, UI } from '../dash/palette';
 import type { ProvInfo } from '../dash/state';
 import { useAnalytics } from '../dash/state';
 import { Ring, ShareBar } from '../dash/viz';
 
 const SIM = CLASS_COLOR.Simulasi;
-const SHADES = [SIM, '#b4bcff', '#5c66c4', '#d9ddff', '#3d4490'];
+const SHADES = CAT_SEQ;
 
 export const synthProv = (id: string, title: string, sources: string[] = []): ProvInfo => ({
   title: `${title} · ${SYNTH_TAG.toLowerCase()}`,
@@ -75,8 +75,8 @@ export function SynthDemographics({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
     <SynthPanel id="V7" title="Demografi pengunjung" prov={synthProv('V7', 'Demografi pengunjung', ['S21', 'S22'])} span={span} note="usia dewasa dikalibrasi ke survei S21, porsi anak naik di musim libur.">
       <ShareBar
         parts={[
-          { label: 'Perempuan', value: female, color: SIM, display: pct1(female / total) },
-          { label: 'Laki-laki', value: total - female, color: '#3d4490', display: pct1(1 - female / total) },
+          { label: 'Perempuan', value: female, color: CAT.pink, display: pct1(female / total) },
+          { label: 'Laki-laki', value: total - female, color: CAT.blue, display: pct1(1 - female / total) },
         ]}
       />
       <ChartBox height={180} label="Sebaran usia dan gender pengunjung sintetis">
@@ -85,8 +85,8 @@ export function SynthDemographics({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
           <XAxis dataKey="label" {...AXIS} />
           <YAxis {...AXIS} width={40} tickFormatter={pctAxis} ticks={[0, 0.1, 0.2, 0.3]} />
           <Tooltip {...tooltipStyle} formatter={(v, k) => [pct1(Number(v)), k === 'f' ? 'Perempuan' : 'Laki-laki']} />
-          <Bar dataKey="f" stackId="g" fill={SIM} isAnimationActive={false} />
-          <Bar dataKey="m" stackId="g" fill="#3d4490" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="f" stackId="g" fill={CAT.pink} isAnimationActive={false} />
+          <Bar dataKey="m" stackId="g" fill={CAT.blue} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ChartBox>
     </SynthPanel>
@@ -108,7 +108,7 @@ export function SynthOrigin({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
           <div key={r.label} className="aspect-row">
             <span>{r.label}</span>
             <div className="bar2">
-              <i style={{ width: `${(r.n / rows[0].n) * 100}%`, background: EAST_JAVA.has(r.label) ? SIM : '#5c66c4' }} />
+              <i style={{ width: `${(r.n / rows[0].n) * 100}%`, background: EAST_JAVA.has(r.label) ? CAT.teal : CAT.yellow }} />
             </div>
             <b className="num">{pct1(r.n / total)}</b>
           </div>
@@ -130,8 +130,8 @@ export function SynthRevisit({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
           center={pct1(r.repeat / (r.total || 1))}
           sub="ulang"
           slices={[
-            { label: 'Ulang', value: r.repeat, color: SIM, display: n0(r.repeat) },
-            { label: 'Baru', value: r.first, color: '#3d4490', display: n0(r.first) },
+            { label: 'Ulang', value: r.repeat, color: CAT.green, display: n0(r.repeat) },
+            { label: 'Baru', value: r.first, color: CAT.blue, display: n0(r.first) },
           ]}
         />
         <ChartBox height={190} label="Porsi kunjungan ulang per bulan, sintetis">
@@ -140,7 +140,7 @@ export function SynthRevisit({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
             <XAxis dataKey="label" {...AXIS} />
             <YAxis {...AXIS} width={36} tickFormatter={pctAxis} domain={[0, 0.6]} />
             <Tooltip {...tooltipStyle} formatter={(v) => [pct1(Number(v)), 'Kunjungan ulang']} />
-            <Line dataKey="share" stroke={SIM} strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line dataKey="share" stroke={CAT.green} strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ChartBox>
       </div>
@@ -158,7 +158,7 @@ export function SynthPreference({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
           <div key={r.id} className="aspect-row">
             <span>{r.name}</span>
             <div className="bar2">
-              <i style={{ width: `${(r.n / (rows[0]?.n || 1)) * 100}%`, background: i < 3 ? UI.orange : SIM }} />
+              <i style={{ width: `${(r.n / (rows[0]?.n || 1)) * 100}%`, background: i < 3 ? CAT.orange : CAT.gray }} />
             </div>
             <b className="num">{pct1(r.n / PREF_N)}</b>
           </div>
@@ -203,11 +203,11 @@ export function SynthRevenueReport({ span = 2 }: { span?: 1 | 2 | 3 | 4 }) {
           <XAxis dataKey="label" {...AXIS} />
           <YAxis {...AXIS} width={60} tickFormatter={(v) => rpM(Number(v)).replace('Rp ', '')} />
           <Tooltip {...tooltipStyle} formatter={(v, k) => [rpM(Number(v)), k === 'report' ? 'Laporan (sintetis)' : 'Simulasi']} />
-          <Bar dataKey="report" fill="#5c66c4" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="report" fill={CAT.teal} radius={[4, 4, 0, 0]} isAnimationActive={false} />
           <Line dataKey="sim" stroke={SIM} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} />
         </ComposedChart>
       </ChartBox>
-      <Legend2 items={[{ color: '#5c66c4', label: 'Laporan revenue · sintetis' }, { color: SIM, label: 'Revenue tersimulasi', dashed: true }]} />
+      <Legend2 items={[{ color: CAT.teal, label: 'Laporan revenue · sintetis' }, { color: SIM, label: 'Revenue tersimulasi', dashed: true }]} />
     </SynthPanel>
   );
 }
@@ -233,7 +233,7 @@ export function SynthRating({ span = 1 }: { span?: 1 | 2 | 3 | 4 }) {
           <XAxis dataKey="label" {...AXIS} />
           <YAxis {...AXIS} width={30} domain={[3, 5]} />
           <Tooltip {...tooltipStyle} formatter={(v) => [n1(Number(v)), 'Rating']} />
-          <Line dataKey="rating" stroke={SIM} strokeWidth={2} dot={false} isAnimationActive={false} />
+          <Line dataKey="rating" stroke={CAT.yellow} strokeWidth={2} dot={false} isAnimationActive={false} />
         </LineChart>
       </ChartBox>
     </SynthPanel>
@@ -251,8 +251,8 @@ export function SynthSentiment({ span = 1 }: { span?: 1 | 2 | 3 | 4 }) {
         center={pct1(s.negative / t)}
         sub="negatif"
         slices={[
-          { label: 'Positif', value: s.positive, color: SIM, display: pct1(s.positive / t) },
-          { label: 'Netral', value: s.neutral, color: '#5c66c4', display: pct1(s.neutral / t) },
+          { label: 'Positif', value: s.positive, color: CAT.green, display: pct1(s.positive / t) },
+          { label: 'Netral', value: s.neutral, color: CAT.gray, display: pct1(s.neutral / t) },
           { label: 'Negatif', value: s.negative, color: UI.red, display: pct1(s.negative / t) },
         ]}
       />

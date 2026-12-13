@@ -3,12 +3,12 @@ import { ANCOL_2023, ancolRevenuePerRideVisit, ancolRideVisits, REVIEW_ASPECTS_G
 import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
 import { n0, pct1, rpM } from '../dash/format';
 import { Panel, DAILY_DIMS } from '../dash/kit';
-import { AXIS, CLASS_COLOR, GRID, UI } from '../dash/palette';
+import { AXIS, CAT, CLASS_COLOR, GRID, UI } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { Ring, ShareBar } from '../dash/viz';
 
-const C16 = CLASS_COLOR.Proksi;
-const C18 = '#d3c4f7';
+const C16 = CAT.blue;
+const C18 = CAT.orange;
 
 export function SurveyProfilePanel() {
   const age = SURVEY_2016.age.map((a, i) => ({ label: a.label, s16: share(a.n, SURVEY_2016.n), s18: share(SURVEY_2018.age[i].n, SURVEY_2018.n) }));

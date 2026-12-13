@@ -9,7 +9,7 @@ import { dateLabel, n0, n1, pct1 } from '../dash/format';
 import { Block, DataTable, Empty, Kpi, Panel } from '../dash/kit';
 import { OfficialMap } from '../dash/OfficialMap';
 import { OFF_MAP, RIDE_PHOTOS, RIDE_PINS } from '../../data/officialMap';
-import { AXIS, CLASS_COLOR, GRID, SIM_DIM, ZONE_COLOR } from '../dash/palette';
+import { AXIS, CAT, CLASS_COLOR, GRID, SIM_DIM, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
@@ -185,8 +185,8 @@ export function WahanaPage() {
                   <ReferenceLine y={YELLOW_MAX} stroke="#f06a6a" strokeDasharray="4 4" />
                   <Tooltip {...tooltipStyle} formatter={(v, n) => [`${v} mnt`, String(n)]} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="avg" name="Biasa (proksi)" fill={CLASS_COLOR.Proksi} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="p90" name="Jam padat (proksi)" fill="#5b3f8f" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="avg" name="Biasa (proksi)" fill={CAT.gray} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="p90" name="Jam padat (proksi)" fill={CAT.orange} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ChartBox>
             </Panel>
@@ -243,7 +243,7 @@ export function WahanaPage() {
                   <XAxis dataKey="name" {...AXIS} interval={0} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={48} />
                   <YAxis {...AXIS} width={34} unit="%" />
                   <Tooltip {...tooltipStyle} formatter={(v) => [`${v}%`, 'Waktu tutup (proksi)']} />
-                  <Bar dataKey="v" fill="#a98bf0" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="v" fill={CAT.red} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ChartBox>
             </Panel>
