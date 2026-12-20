@@ -13,6 +13,6 @@ function find(dir) {
 const videos = find('test-results').sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
 if (!videos.length) throw new Error('No demo recording found in test-results/');
 mkdirSync('demo', { recursive: true });
-const out = 'demo/jtp1-control-tower-demo.mp4';
+const out = process.env.DEMO_OUT ?? 'demo/jtp1-tourism-analytics-demo.mp4';
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videos[0], '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-movflags', '+faststart', out], { stdio: 'inherit' });
 console.log(`${out} ${(statSync(out).size / 1e6).toFixed(1)} MB`);

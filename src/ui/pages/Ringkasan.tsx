@@ -1,0 +1,170 @@
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, Tooltip, XAxis, YAxis } from 'recharts';
+import { byMonth, MONTHS } from '../../analytics/filters';
+import { INDICATORS } from '../../analytics/indicators';
+import { ANNUAL_VISITORS, PUBLIC_RATING } from '../../analytics/observed';
+import { REVENUE_LABEL } from '../../analytics/revenue';
+import { CATEGORY_LABEL } from '../../analytics/calendar';
+import { TICKETS } from '../../data/park';
+import { ChartBox, Legend2, tooltipStyle } from '../dash/charts';
+import { n0, n1, pct1, pctSigned, rpM } from '../dash/format';
+import { Block, DAILY_DIMS, Empty, Kpi, Panel } from '../dash/kit';
+import { AXIS, CLASS_COLOR, GRID } from '../dash/palette';
+import { PROV } from '../dash/prov';
+import { href } from '../dash/route';
+import { PageHead } from '../dash/Shell';
+import { useAnalytics } from '../dash/state';
+
+const V2019 = ANNUAL_VISITORS.find((o) => o.year === 2019)!.visitors;
+
+export function RingkasanPage() {
+  const { filters: f, annual, days, revSum, stats, setFilters, dailyOk, query } = useAnalytics();
+  const last = annual[annual.length - 1];
+  const prev = ANNUAL_VISITORS.find((o) => o.year === last.year - 1);
+  const months = byMonth(days);
+  const total = days.reduce((n, d) => n + d.visitors, 0);
+  const top = [...stats].sort((a, b) => b.riderShare - a.riderShare)[0];
+  const rainy = days.filter((d) => d.rainy);
+  const dry = days.filter((d) => !d.rainy);
+  const avg = (xs: typeof days) => (xs.length ? xs.reduce((n, d) => n + d.visitors, 0) / xs.length : 0);
+  const peak = [...months].sort((a, b) => b.visitors - a.visitors)[0];
+  const cats = (['lebaran', 'nataru', 'sekolah', 'nasional'] as const).map((c) => ({ c, v: avg(days.filter((d) => d.category === c)) })).filter((x) => x.v > 0);
+  const ordinary = avg(days.filter((d) => d.category === 'biasa' && !d.weekend));
+  const bestCat = cats.sort((a, b) => b.v - a.v)[0];
+  const counts = { ada: 0, baru: 0, pending: 0 };
+  INDICATORS.forEach((i) => counts[i.status]++);
+
+  return (
+    <main className="page">
+      <PageHead page="ringkasan" />
+      <Block kind="obs" title="Kunjungan tahunan Jatim Park 1" hint="Satu-satunya observasi pengunjung JTP1: total tahunan BPS yang dikutip jurnal (S01).">
+        <div className="kpis span-4">
+          <Kpi
+            ind="V1"
+            label={`Pengunjung ${last.year}`}
+            value={n0(last.visitors)}
+            sub={last.reconstructed ? 'terekonstruksi dari "403,96"' : 'BPS via S01'}
+            cls="Observasi"
+            prov={{ ...PROV.annual, reconstructed: !!last.reconstructed }}
+            testId="kpi-v1"
+          />
+          <Kpi
+            ind="V2"
+            label={`Pertumbuhan ${last.year} vs ${last.year - 1}`}
+            value={prev ? pctSigned(last.visitors / prev.visitors - 1) : '–'}
+            sub={prev ? `${n0(prev.visitors)} → ${n0(last.visitors)}` : 'Tidak ada tahun sebelumnya'}
+            delta={prev ? { text: last.visitors >= prev.visitors ? 'naik' : 'turun', good: last.visitors >= prev.visitors } : undefined}
+            cls="Observasi"
+            prov={PROV.annualNoRecon}
+            testId="kpi-v2"
+          />
+          <Kpi ind="V4" label={`Pemulihan ${last.year} vs 2019`} value={last.year >= 2020 ? pct1(last.visitors / V2019) : '–'} sub="Pra-COVID 2019 = 100%" cls="Observasi" prov={PROV.annualNoRecon} testId="kpi-v4" />
+          <Kpi ind="C1" label="Rating publik" value={`${n1(PUBLIC_RATING.rating)} / 5`} sub={`TripAdvisor · n=${PUBLIC_RATING.reviews} · snapshot`} cls="Observasi" prov={PROV.rating} />
+          <Kpi ind="R1" label="Tiket termurah 2026" value={rpM(TICKETS[0].price.weekday)} sub="JP1 + Museum Tubuh, weekday" cls="Observasi" prov={PROV.price} />
+        </div>
+        <Panel title="Pengunjung tahunan 2018–2023" ind={['V1', 'V4']} prov={PROV.annual} uses={['year']} span={3} note="Klik titik tahun untuk memfilter. Titik berongga = terekonstruksi.">
+          <ChartBox height={250} label="Garis pengunjung tahunan Jatim Park 1 2018 sampai 2023">
+            <LineChart data={ANNUAL_VISITORS} margin={{ top: 16, right: 16, bottom: 0, left: 0 }} onClick={(s) => s?.activeLabel && setFilters({ yearFrom: Number(s.activeLabel), yearTo: Number(s.activeLabel) })}>
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <ReferenceArea x1={2020} x2={2021} fill="#f5f6f3" label={{ value: 'COVID-19', position: 'insideTop', fontSize: 11, fill: '#7b847c' }} />
+              <XAxis dataKey="year" {...AXIS} />
+              <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
+              <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Pengunjung (observasi)']} />
+              <Line
+                dataKey="visitors"
+                stroke={CLASS_COLOR.Observasi}
+                strokeWidth={2.5}
+                isAnimationActive={false}
+                dot={(p: { cx?: number; cy?: number; payload?: { year: number; reconstructed?: boolean } }) => {
+                  const inRange = p.payload && p.payload.year >= f.yearFrom && p.payload.year <= f.yearTo;
+                  return (
+                    <circle key={p.payload?.year} cx={p.cx} cy={p.cy} r={inRange ? 5 : 3.5} fill={p.payload?.reconstructed ? '#fff' : inRange ? CLASS_COLOR.Observasi : '#c9cec7'} stroke={CLASS_COLOR.Observasi} strokeWidth={2} />
+                  );
+                }}
+              />
+            </LineChart>
+          </ChartBox>
+          <Legend2 items={[{ color: CLASS_COLOR.Observasi, label: 'Observasi · B' }, { color: CLASS_COLOR.Observasi, label: '2018 terekonstruksi', hollow: true }]} />
+        </Panel>
+        <Panel title="Cakupan indikator" ind={['O7']} prov={{ title: 'Registri 54 indikator', cls: 'Observasi', indicators: [] }} testId="coverage">
+          <div className="coverage">
+            <b className="num">54</b>
+            <span>indikator</span>
+            {(
+              [
+                ['ada', 'Ada (MVP)'],
+                ['baru', 'Baru'],
+                ['pending', 'Pending data'],
+              ] as const
+            ).map(([k, l]) => (
+              <div key={k} className="cov-row">
+                <span>{l}</span>
+                <div className="bar2">
+                  <i className={`cov-${k}`} style={{ width: `${(counts[k] / 54) * 100}%` }} />
+                </div>
+                <b className="num" data-testid={`cov-${k}`}>
+                  {counts[k]}
+                </b>
+              </div>
+            ))}
+            <a className="link" href={href('metodologi', query, 'indikator')}>
+              Lihat registri indikator
+            </a>
+          </div>
+        </Panel>
+      </Block>
+
+      <Block kind="sim" title="Analisis simulasi 2023" hint="Distribusi harian dikunci ke total observasi 737.650. Semua angka di blok ini hasil simulasi.">
+        {!dailyOk ? (
+          <div className="span-4">
+            <Empty>Rentang tahun {f.yearFrom}–{f.yearTo} tidak mencakup 2023, jadi simulasi harian tidak tersedia. Data tahunan tetap tampil di atas.</Empty>
+          </div>
+        ) : (
+          <>
+            <div className="kpis span-4">
+              <Kpi ind="V3" label="Pengunjung tersimulasi" value={n0(total)} sub={`${days.length} hari terfilter`} cls="Simulasi" prov={PROV.daily} testId="kpi-sim-visitors" />
+              <Kpi ind="V3" label="Rata-rata per hari" value={n0(days.length ? total / days.length : 0)} sub="tersimulasi" cls="Simulasi" prov={PROV.daily} />
+              <Kpi ind="R2" label="Revenue tersimulasi" value={rpM(revSum.total)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} testId="kpi-sim-revenue" />
+              <Kpi ind="R5" label="Per-capita tersimulasi" value={rpM(revSum.perCapita)} sub="basis harga 2026" cls="Simulasi" prov={PROV.revenue} />
+              <Kpi ind="A2" label="Rider share teratas" value={top ? pct1(top.riderShare) : '–'} sub={top ? `${top.ride.name} · proksi` : 'Tidak ada wahana'} cls="Simulasi" prov={PROV.riderShare} />
+            </div>
+            <Panel title="Pengunjung tersimulasi per bulan" ind={['V3']} prov={PROV.daily} uses={DAILY_DIMS} span={3} note="Klik batang bulan untuk cross-filter seluruh halaman.">
+              <ChartBox height={240} label="Batang pengunjung tersimulasi per bulan 2023">
+                <BarChart data={months} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="label" {...AXIS} />
+                  <YAxis {...AXIS} width={58} tickFormatter={(v) => `${Math.round(v / 1000)} rb`} />
+                  <Tooltip {...tooltipStyle} formatter={(v) => [n0(Number(v)), 'Pengunjung tersimulasi']} />
+                  <Bar dataKey="visitors" radius={[4, 4, 0, 0]} isAnimationActive={false} cursor="pointer" onClick={(_, i) => setFilters({ month: f.month === i + 1 ? null : i + 1 })}>
+                    {months.map((m) => (
+                      <Cell key={m.month} fill={f.month === null || f.month === m.month ? CLASS_COLOR.Simulasi : '#c7d3fb'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ChartBox>
+            </Panel>
+            <Panel title="Insight dari simulasi" ind={['V3', 'T2', 'T6']} prov={PROV.daily} uses={DAILY_DIMS} testId="insights">
+              <ul className="insights">
+                {peak && peak.visitors > 0 && (
+                  <li>
+                    Puncak tersimulasi: <b>{MONTHS[peak.month - 1]}</b> ({n0(peak.visitors)} pengunjung).
+                  </li>
+                )}
+                {bestCat && ordinary > 0 && (
+                  <li>
+                    Hari {CATEGORY_LABEL[bestCat.c].toLowerCase()} rata-rata <b>{n1(bestCat.v / ordinary)}×</b> weekday biasa. Faktor ini asumsi skenario.
+                  </li>
+                )}
+                {rainy.length > 0 && dry.length > 0 && (
+                  <li>
+                    {rainy.length} hari hujan termodelkan; rata-ratanya <b>{pctSigned(avg(rainy) / avg(dry) - 1)}</b> dibanding hari kering. Efek hujan berasal dari proksi.
+                  </li>
+                )}
+                <li className="muted">{REVENUE_LABEL}.</li>
+              </ul>
+            </Panel>
+          </>
+        )}
+      </Block>
+    </main>
+  );
+}

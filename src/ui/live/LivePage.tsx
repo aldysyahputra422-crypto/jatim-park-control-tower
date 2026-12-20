@@ -17,7 +17,7 @@ function useExecute() {
   return (r: Recommendation) => dispatch({ type: 'action_executed', action: r.action, target: r.target });
 }
 
-function ActionCard() {
+export function ActionCard() {
   const { recs } = useStore();
   const execute = useExecute();
   const [top, ...rest] = recs;
@@ -55,7 +55,7 @@ function ActionCard() {
   );
 }
 
-function Kpis() {
+export function Kpis() {
   const { day } = useStore();
   const c = day.current;
   const perCapita = c.cumVisitors > 0 ? c.cumRevenue / c.cumVisitors : 0;
@@ -73,12 +73,12 @@ function Kpis() {
   );
 }
 
-function RideRow({ st, rec }: { st: RideState; rec?: Recommendation }) {
+function RideRow({ st, rec, focus }: { st: RideState; rec?: Recommendation; focus?: boolean }) {
   const ride = RIDES.find((r) => r.id === st.id)!;
   const execute = useExecute();
   const hot = st.status === 'red' || st.status === 'black';
   return (
-    <li className={`ride ride-${st.status}`} data-testid={`ride-${st.id}`} data-status={st.status}>
+    <li className={`ride ride-${st.status} ${focus ? 'ride-focus' : ''}`} data-testid={`ride-${st.id}`} data-status={st.status} aria-current={focus || undefined}>
       <span className="ride-name">
         {ride.name}
         <small>
@@ -99,7 +99,7 @@ function RideRow({ st, rec }: { st: RideState; rec?: Recommendation }) {
   );
 }
 
-function RideMatrix() {
+export function RideMatrix({ focus }: { focus?: string }) {
   const { day, recs } = useStore();
   const recFor = (st: RideState) => {
     const ride = RIDES.find((r) => r.id === st.id)!;
@@ -114,14 +114,14 @@ function RideMatrix() {
     <Card className="glass matrix" title="Status wahana" aside={<span className="legend">Rp berisiko · antrean</span>} testId="ride-matrix">
       <ul className="rides">
         {day.current.rides.map((st) => (
-          <RideRow key={st.id} st={st} rec={recFor(st)} />
+          <RideRow key={st.id} st={st} rec={recFor(st)} focus={st.id === focus} />
         ))}
       </ul>
     </Card>
   );
 }
 
-function Dock() {
+export function Dock() {
   const { scenario, day, dispatch } = useStore();
   const weather = day.current.weather;
   const buses = busesToday(scenario);
