@@ -1,10 +1,9 @@
 import demand from './demand.json';
 
-export type Source = 'Terverifikasi' | 'Pola dataset' | 'Asumsi';
+export type Source = 'Asumsi' | 'Proksi';
 
 export interface Assumptions {
-  visitorsWeekday: number;
-  visitorsWeekend: number;
+  queueRefVisitors: number;
   fnbPerCapita: number;
   merchPerCapita: number;
   mixJp1ma: number;
@@ -36,8 +35,7 @@ export interface AssumptionMeta {
 }
 
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
-  visitorsWeekday: 6000,
-  visitorsWeekend: Math.round((6000 * demand.weekendIndex) / 100) * 100,
+  queueRefVisitors: 2700,
   fnbPerCapita: 45_000,
   merchPerCapita: 15_000,
   mixJp1ma: 0.2,
@@ -58,8 +56,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
 };
 
 export const ASSUMPTION_META: AssumptionMeta[] = [
-  { key: 'visitorsWeekday', label: 'Pengunjung / hari kerja', hint: 'Total masuk Senin–Jumat', unit: 'orang', source: 'Asumsi', min: 1000, max: 20000, step: 100 },
-  { key: 'visitorsWeekend', label: 'Pengunjung / akhir pekan', hint: 'Default = hari kerja × indeks weekend dataset', unit: 'orang', source: 'Pola dataset', min: 1000, max: 25000, step: 100 },
+  { key: 'queueRefVisitors', label: 'Pengunjung referensi antrean', hint: 'Pengunjung harian saat antrean = median proksi', unit: 'orang', source: 'Asumsi', min: 1000, max: 10000, step: 100 },
   { key: 'fnbPerCapita', label: 'Belanja F&B / orang', hint: 'Makan + minum per kunjungan', unit: 'rp', source: 'Asumsi', min: 0, max: 200000, step: 1000 },
   { key: 'merchPerCapita', label: 'Belanja merch / orang', hint: 'Suvenir per kunjungan', unit: 'rp', source: 'Asumsi', min: 0, max: 200000, step: 1000 },
   { key: 'mixJp1ma', label: 'Porsi tiket + Museum Angkut', hint: 'Sisanya JP1 + Museum Tubuh', unit: 'pct', source: 'Asumsi', min: 0, max: 0.6, step: 0.01 },
@@ -67,7 +64,7 @@ export const ASSUMPTION_META: AssumptionMeta[] = [
   { key: 'dwellHours', label: 'Lama kunjungan', hint: 'Rata-rata jam di dalam taman', unit: 'jam', source: 'Asumsi', min: 2, max: 8, step: 0.5 },
   { key: 'capacityFactor', label: 'Skala kapasitas wahana', hint: '× kapasitas wahana pembanding', unit: 'x', source: 'Asumsi', min: 0.1, max: 2, step: 0.05 },
   { key: 'busSize', label: 'Penumpang / bus', hint: 'Datang dalam 30 menit', unit: 'orang', source: 'Asumsi', min: 20, max: 60, step: 1 },
-  { key: 'rainArrivalEffect', label: 'Efek hujan ke kedatangan', hint: 'Hari hujan vs kering, dataset', unit: 'pct', source: 'Pola dataset', min: -0.6, max: 0, step: 0.01 },
+  { key: 'rainArrivalEffect', label: 'Efek hujan ke kedatangan', hint: 'Hari hujan vs kering, dataset', unit: 'pct', source: 'Proksi', min: -0.6, max: 0, step: 0.01 },
   { key: 'rainLeaveRate', label: 'Pulang awal saat hujan', hint: 'Dari pengunjung di dalam', unit: 'pct', source: 'Asumsi', min: 0, max: 0.5, step: 0.01 },
   { key: 'fnbAbsorb', label: 'Pindah ke F&B saat hujan', hint: 'Sisanya ke wahana indoor', unit: 'pct', source: 'Asumsi', min: 0, max: 1, step: 0.05 },
   { key: 'abandonRate', label: 'Batal belanja di antrean merah', hint: 'Dari orang yang antre', unit: 'pct', source: 'Asumsi', min: 0, max: 0.6, step: 0.01 },

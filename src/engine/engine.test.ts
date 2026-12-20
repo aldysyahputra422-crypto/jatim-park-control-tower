@@ -25,7 +25,7 @@ describe('simulate', () => {
   it('admits the configured daily visitors on a dry day', () => {
     const sc = emptyScenario();
     const day = simulate({ ...sc, slot: 31 });
-    expect(day.current.cumVisitors).toBeCloseTo(sc.settings.visitorsWeekday, 0);
+    expect(day.current.cumVisitors).toBeCloseTo(sc.dayVisitors, 0);
   });
 
   it('closes every outdoor ride in heavy rain', () => {
@@ -115,7 +115,7 @@ describe('rule engine', () => {
   });
 
   it('fast-track lowers the wait of an overloaded ride', () => {
-    const sc: Scenario = { ...emptyScenario(), day: 'weekend' };
+    const sc: Scenario = emptyScenario();
     const day = simulate(sc);
     const red = day.current.rides.find((r) => r.status === 'red');
     expect(red).toBeDefined();

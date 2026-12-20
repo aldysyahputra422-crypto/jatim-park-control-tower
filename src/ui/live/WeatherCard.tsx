@@ -40,7 +40,7 @@ export function WeatherCard({ weather }: { weather: Weather }) {
   }, []);
 
   return (
-    <Card className="glass weather" title="Cuaca Kota Batu" aside={<SourceTag source={state.kind === 'ok' ? 'Live BMKG' : 'Simulasi'} />} testId="weather-card">
+    <Card className="glass weather" title="Cuaca Kota Batu" aside={<SourceTag source={state.kind === 'ok' ? 'Prakiraan BMKG' : 'Simulasi'} />} testId="weather-card">
       {state.kind === 'loading' && <p className="muted">Memuat prakiraan BMKG…</p>}
       {state.kind === 'error' && <p className="muted">BMKG tidak terjangkau. Simulasi tetap jalan.</p>}
       {state.kind === 'ok' && (

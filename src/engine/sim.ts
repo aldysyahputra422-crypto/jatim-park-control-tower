@@ -78,7 +78,6 @@ export function baseArrivals(daily: number, dwell: number) {
   return { arrivals: raw.map((r) => r * scale), inPark: target.map((t) => t * scale) };
 }
 
-const REF = baseArrivals(DEFAULT_ASSUMPTIONS.visitorsWeekday, dwellSlots(DEFAULT_ASSUMPTIONS)).inPark;
 
 function busArrivalsAt(sc: Scenario, slot: number, size: number) {
   let n = 0;
@@ -98,8 +97,11 @@ function inMaintenance(ride: Ride, index: number, slot: number, day: DayType) {
 export function simulate(sc: Scenario): DayResult {
   const a = sc.settings;
   const dwell = dwellSlots(a);
-  const daily = sc.day === 'weekend' ? a.visitorsWeekend : a.visitorsWeekday;
+  const daily = sc.dayVisitors;
   const base = baseArrivals(daily, dwell);
+  const REF = baseArrivals(a.queueRefVisitors, dwell).inPark;
+  const queueScale = sc.params.queueScale;
+  const priceIndex = sc.params.priceIndex;
   const ancillary = a.fnbPerCapita + a.merchPerCapita;
   const mixMa = a.mixJp1ma;
   const mixT3 = a.mixTerusan3;
@@ -157,7 +159,7 @@ export function simulate(sc: Scenario): DayResult {
       if (redirect && r.kind === 'indoor') mult *= 0.85;
       const noise = 1 + 0.08 * signed(DAY_SEED[sc.day], i, s);
       const p50 = PROFILES[r.proxy].p50[s];
-      const wait = Math.min(MAX_WAIT, Math.round(p50 * (crowd * load * capRatio) ** 1.5 * noise * mult));
+      const wait = Math.min(MAX_WAIT, Math.round(p50 * queueScale * (crowd * load * capRatio) ** 1.5 * noise * mult));
       const queue = (wait / 15) * capacity;
       const status = statusOf(wait, false);
       const risk = status === 'red' ? queue * ancillary * a.abandonRate : 0;
@@ -168,7 +170,7 @@ export function simulate(sc: Scenario): DayResult {
     const ticketRevenue = {} as Record<TicketId, number>;
     for (const t of TICKETS) {
       ticketCounts[t.id] = (arrivals + busArrivals) * mix[t.id];
-      ticketRevenue[t.id] = ticketCounts[t.id] * t.price[sc.day];
+      ticketRevenue[t.id] = ticketCounts[t.id] * t.price[sc.day] * priceIndex;
     }
     const flashZones = (['A', 'B', 'C', 'D'] as const).filter((z) => isActive(sc, 'flash_voucher', z, s));
     const fnbRevenue =

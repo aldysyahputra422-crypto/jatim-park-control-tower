@@ -50,3 +50,12 @@ npm run data
 | Museum Tubuh* | D · Museum Tubuh | indoor | Haunted House |
 
 Pengelompokan zona adalah usulan aplikasi, bukan pembagian resmi pengelola.
+
+## Lapisan analitik (spesifikasi v3)
+
+Metodologi lengkap ada di `docs/ANALYTICS-SPEC.md`. Ringkasnya:
+
+- `src/analytics/data/rain-2023.json`: hujan harian jam 08–16 WIB di Batu, Open-Meteo ERA5 (konteks termodelkan). Dibuat oleh `tools/data/build_analytics.py`.
+- `src/analytics/data/proxy-stats.json`: utilisasi wahana proksi (Σ GUEST_CARRIED / Σ CAPACITY) dan indeks kunjungan per kelas hujan dari dataset Kaggle (proksi eksternal). Cuaca dataset itu berada di koordinat Paris, bukan lokasi taman.
+- `src/analytics/distribution.ts`: pengunjung harian 2023 tersimulasi, total tepat 737.650.
+- Simulator operasional memakai pengunjung tersimulasi pada tanggal yang dipilih, menggantikan asumsi lama 6.000 per hari.
