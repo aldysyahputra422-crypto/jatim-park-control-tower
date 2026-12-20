@@ -4,7 +4,11 @@ Simulator operasi dan pendapatan untuk Jatim Park 1 (Kota Batu). 100% client-sid
 
 > **Ini simulasi, bukan sistem resmi Jatim Park.** Pola antrean berasal dari dataset taman hiburan lain (Kaggle). Angka internal yang tidak dipublikasikan pengelola diberi label **Asumsi** dan bisa diubah di layar Pengaturan.
 
-## Layar
+## V4 · Control Tower enterprise
+
+Dashboard gelap 12 modul dalam 5 grup (Overview, Commercial, Guests & Park, Operations, Governance), dengan prakiraan BMKG/Open-Meteo live, AQI termodelkan, kalender libur SKB 2026–2027, dan monitoring kesegaran sumber. Dokumentasi: `docs/ARCHITECTURE-V4.md`, `docs/DESIGN-SYSTEM.md`, `docs/COLOR-SEMANTICS.md`, `docs/DATA-FRESHNESS.md`, `docs/API-RESEARCH.md`, `docs/ASSET-REQUIREMENTS.md`, `docs/QA-V4.md`. Tidak ada API key; semua sumber live keyless.
+
+## Layar (MVP awal)
 
 | Layar | Isi |
 |---|---|

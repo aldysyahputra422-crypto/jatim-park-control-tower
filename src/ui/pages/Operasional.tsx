@@ -6,11 +6,13 @@ import { slotLabel } from '../../engine/clock';
 import { useStore } from '../../state/store';
 import { ChartBox, tooltipStyle } from '../dash/charts';
 import { dateLabel, n0, n1, pct1, rpM } from '../dash/format';
-import { Block, DataTable, Empty, Kpi, Panel, Pending } from '../dash/kit';
+import { Block, DataTable, Empty, Kpi, Panel } from '../dash/kit';
 import { AXIS, CLASS_COLOR, GRID, ZONE_COLOR } from '../dash/palette';
 import { PROV } from '../dash/prov';
 import { href } from '../dash/route';
 import { PageHead } from '../dash/Shell';
+import { ReviewAspectsPanel } from './ProxyPanels';
+import { SynthOr, SynthRating, SynthSentiment } from './SynthPanels';
 import { useAnalytics } from '../dash/state';
 
 const TOPIC = { antrean: 'Antrean terlalu lama', puas: 'Puas', kebersihan: 'Kebersihan' } as const;
@@ -53,8 +55,13 @@ export function OperasionalPage() {
             </BarChart>
           </ChartBox>
         </Panel>
-        <Pending id="C3" />
-        <Pending id="C4" />
+        <SynthOr id="C3" span={1}>
+          <SynthRating />
+        </SynthOr>
+        <SynthOr id="C4" span={1}>
+          <SynthSentiment />
+        </SynthOr>
+        <ReviewAspectsPanel />
       </Block>
 
       <Block kind="sim" title={`Operasional tersimulasi · ${dateLabel(scenario.date)}, s.d. ${slotLabel(scenario.slot)}`} hint="Dari Simulator Operasional untuk tanggal simulasi terpilih. Ubah tanggal, cuaca, dan aksi di halaman simulator.">
@@ -87,7 +94,7 @@ export function OperasionalPage() {
               <YAxis {...AXIS} width={40} />
               <Tooltip {...tooltipStyle} formatter={(v, n) => [n0(Number(v)), String(n)]} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="capacity" name="Kapasitas/15 mnt (asumsi)" fill="#cbd5e1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="capacity" name="Kapasitas/15 mnt (asumsi)" fill="#3a3a40" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="queue" name="Orang antre (simulasi)" fill={CLASS_COLOR.Simulasi} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ChartBox>
